@@ -1,0 +1,29 @@
+# CQ8 per plot [INFERRED]: Per-plot measured vs. unmeasured field-days (and AWD days)
+# for each plot and year using INFERRED classes MeasuredFieldDay and AWDFieldDay.
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?field_id ?year ?exp_code ?water_management
+       (COUNT(DISTINCT ?fd) AS ?total_field_days)
+       (COUNT(DISTINCT ?mfd) AS ?measured_field_days)
+       ((COUNT(DISTINCT ?fd) - COUNT(DISTINCT ?mfd)) AS ?unmeasured_field_days)
+       (COUNT(DISTINCT ?awdfd) AS ?awd_field_days)
+WHERE {
+    ?plot a rice:FieldPlot ;
+          rice:hasFieldId ?field_id ;
+          rice:inGrowingSeason/rice:hasYear ?year ;
+          rice:belongsToExperiment/rice:hasExperimentCode ?exp_code ;
+          rice:hasWaterManagement/skos:notation ?water_management .
+    ?fd a rice:FieldDayRecord ;
+        rice:forPlot ?plot .
+    OPTIONAL {
+        ?fd a rice:MeasuredFieldDay .
+        BIND(?fd AS ?mfd)
+    }
+    OPTIONAL {
+        ?fd a rice:AWDFieldDay .
+        BIND(?fd AS ?awdfd)
+    }
+}
+GROUP BY ?field_id ?year ?exp_code ?water_management
+ORDER BY ?year ?field_id

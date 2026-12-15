@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Data Quality Audit &amp; Unit Caveats</h1>
+<p class="lead">
+    All original values from Zenodo DOI <code>{{ provenance.doi }}</code> are preserved unchanged in the Knowledge Graph.
+    Known anomalies are documented transparently using explicit <code>rice:DataQualityFlag</code> annotations, SHACL warnings,
+    and ontology <code>skos:editorialNote</code> metadata.
+</p>
+
+<div class="grid-4">
+    <div class="card">
+        <div class="kpi-label">Mismatched 2024 Plots</div>
+        <div class="kpi-value">{{ quality.mismatch_plots|length }}</div>
+        <div class="kpi-sub"><span class="badge badge-owlrl">inferred (owlrl + HermiT)</span></div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Negative CH<sub>4</sub> Observations</div>
+        <div class="kpi-value">{{ quality.negative_flux|length }}</div>
+        <div class="kpi-sub"><span class="badge badge-hermit">inferred (HermiT-verified)</span></div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">SHACL Violations / Warnings</div>
+        <div class="kpi-value">0 / {{ stats.data_quality_flags }}</div>
+        <div class="kpi-sub">0 schema violations; {{ stats.data_quality_flags }} expected anomaly warnings ({{ quality.mismatch_plots|length }} + {{ quality.negative_flux|length }})</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Blank CH<sub>4</sub> Days</div>
+        <div class="kpi-value">{{ "{:,}".format(stats.blank_flux_days) }}</div>
+        <div class="kpi-sub">{{ "%.2f"|format(stats.blank_flux_pct) }}% of {{ "{:,}".format(stats.field_days) }} field-days &mdash; omitted (not zeroed)</div>
+    </div>
+</div>
+
+<h2>1. Unit Scale Caveat (<code>ch4_flux</code> vs. <code>seasonal_ch4</code>)</h2>
+<div class="banner banner-warn">
+    <strong>Factor-of-10 Scale Discrepancy Flagged for Creator Verification:</strong><br>
+    {{ quality.unit_caveat_note }}
+    <ul style="margin:0.5rem 0 0 1.25rem; padding:0;">
+        <li>Stated Zenodo unit for daily <code>ch4_flux</code>: <strong>g CH<sub>4</sub> m<sup>-2</sup> day<sup>-1</sup></strong> (static chambers)</li>
+        <li>Stated Zenodo unit for Excel <code>seasonal_ch4</code>: <strong>kg CH<sub>4</sub> ha<sup>-1</sup> season<sup>-1</sup></strong> (1 g m<sup>-2</sup> = 10 kg ha<sup>-1</sup>)</li>
+        <li>Trapezoid integration across all 60 plots (measured DAT days only): median ratio <code>seasonal_ch4 / integral_g_m2</code> = <strong>1.006</strong> (range <code>0.997&ndash;1.207</code>); median ratio <code>seasonal_ch4 / integral_kg_ha</code> = <strong>0.1006</strong>.</li>
+        <li>Coordinate assumption: <code>LAT</code> / <code>LON</code> &mdash; {{ quality.lat_note }}</li>
+    </ul>
+</div>
+
+<h2>2. Six Mismatched 2024 Plots (Excel Label vs. CSV Daily <code>course_type</code>)</h2>
+<p class="kpi-sub" style="margin-top:-0.25rem; margin-bottom:0.65rem;">
+    Classified as <code>rice:WaterLabelMismatchPlot</code> <span class="badge badge-owlrl">inferred (owlrl + HermiT)</span>.
+    Both the Excel treatment label and daily CSV water states are preserved without alteration.
+</p>
+<div class="table-wrap" style="margin-bottom:1.5rem;">
+    <table>
+        <thead>
+            <tr>
+                <th>Field ID</th>
+                <th>Year</th>
+                <th>Excel <code>water_management</code></th>
+                <th class="num">CSV Flooding Days</th>
+                <th class="num">CSV Drainage Days</th>
+                <th class="num">CSV AWD Days</th>
+                <th>Flag Note (<code>rice:hasFlagNote</code>)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in quality.mismatch_plots %}
+            <tr>
+                <td class="mono"><strong><a href="/explore?year={{ m.year }}&plot_id={{ m.field_id }}">{{ m.field_id }}</a></strong></td>
+                <td>{{ m.year }}</td>
+                <td class="mono">{{ m.excel_water_management }}</td>
+                <td class="num">{{ m.csv_flooding_days }}</td>
+                <td class="num">{{ m.csv_drainage_days }}</td>
+                <td class="num"><strong>{{ m.csv_awd_days }}</strong></td>
+                <td class="kpi-sub">{{ m.flag_note }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>3. Thirty-One Negative CH<sub>4</sub> Flux Values</h2>
+<p class="kpi-sub" style="margin-top:-0.25rem; margin-bottom:0.65rem;">
+    Classified as <code>rice:NegativeFluxObservation</code> <span class="badge badge-hermit">inferred (HermiT-verified)</span>
+    and annotated with <code>rice:NegativeFluxFlag</code>. Preserved unchanged (never clamped to 0) because slight negative chamber fluxes
+    can reflect methane oxidation/uptake or measurement noise near detection limits.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Field ID</th>
+                <th>Year</th>
+                <th class="num">DAT</th>
+                <th class="num">Measured CH<sub>4</sub> Flux <span class="unit-tag">(g CH<sub>4</sub> m<sup>-2</sup> day<sup>-1</sup>)</span></th>
+                <th>CSV Daily State</th>
+                <th>Excel Treatment</th>
+                <th>Classification</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in quality.negative_flux %}
+            <tr>
+                <td class="mono"><a href="/explore?year={{ r.year }}&plot_id={{ r.field_id }}">{{ r.field_id }}</a></td>
+                <td>{{ r.year }}</td>
+                <td class="num">{{ r.dat }}</td>
+                <td class="num"><strong>{{ "%.6f"|format(r.ch4_flux) }}</strong></td>
+                <td class="mono">{{ r.course_type }}</td>
+                <td class="mono">{{ r.water_management }}</td>
+                <td><span class="badge badge-hermit">inferred (HermiT-verified)</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

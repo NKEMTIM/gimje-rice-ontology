@@ -1,0 +1,27 @@
+# CQ7 [INFERRED PROV-O]: Provenance & site summary using INFERRED PROV-O
+# superproperties (prov:wasDerivedFrom, prov:wasGeneratedBy, prov:wasAssociatedWith)
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?year ?exp_code ?study_label ?director_label ?lat ?lon
+       (COUNT(DISTINCT ?plot) AS ?plot_count)
+WHERE {
+    ?plot a rice:FieldPlot ;
+          prov:wasDerivedFrom ?study ;
+          prov:wasGeneratedBy ?exp ;
+          rice:locatedAtSite ?site ;
+          rice:inGrowingSeason/rice:hasYear ?year .
+    ?study a rice:ResearchStudy ;
+           rdfs:label ?study_label .
+    ?exp a rice:FieldExperiment ;
+         rice:hasExperimentCode ?exp_code ;
+         prov:wasAssociatedWith ?director .
+    ?director a rice:Researcher ;
+              rdfs:label ?director_label .
+    ?site rice:hasLatitude ?lat ;
+          rice:hasLongitude ?lon .
+}
+GROUP BY ?year ?exp_code ?study_label ?director_label ?lat ?lon
+ORDER BY ?year ?exp_code

@@ -1,0 +1,23 @@
+# CQ6 [INFERRED]: Audit of all 6 INFERRED WaterLabelMismatchPlot instances,
+# comparing Excel water_management label against actual CSV daily course_type counts.
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?field_id ?year ?excel_water_management
+       (SUM(IF(?state = "flooding", 1, 0)) AS ?csv_flooding_days)
+       (SUM(IF(?state = "drainage", 1, 0)) AS ?csv_drainage_days)
+       (SUM(IF(?state = "awd", 1, 0)) AS ?csv_awd_days)
+       (SAMPLE(?note) AS ?flag_note)
+WHERE {
+    ?plot a rice:WaterLabelMismatchPlot ;
+          rice:hasFieldId ?field_id ;
+          rice:inGrowingSeason/rice:hasYear ?year ;
+          rice:hasWaterManagement/skos:notation ?excel_water_management ;
+          rice:hasDataQualityFlag ?flag .
+    ?flag a rice:WaterLabelMismatchFlag ;
+          rice:hasFlagNote ?note .
+    ?fd rice:forPlot ?plot ;
+        rice:hasWaterCourseState/skos:notation ?state .
+}
+GROUP BY ?field_id ?year ?excel_water_management
+ORDER BY ?field_id

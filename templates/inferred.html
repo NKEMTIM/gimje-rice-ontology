@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Inferred Results (OWL 2 DL Defined Classes)</h1>
+<p class="lead">
+    All seven defined classes below have <strong>0 asserted instances</strong> in <code>output/data.ttl</code>.
+    Their memberships are loaded from pre-materialized <code>output/inferred.ttl</code> ({{ "{:,}".format(stats.inferred_triples) }} newly inferred ABox triples).
+</p>
+
+<div class="banner banner-info">
+    <strong>Reasoning Transparency:</strong> This web service does <strong>not</strong> run a live OWL 2 DL reasoner at request time.
+    At build time (Phase 3), <strong><code>owlrl</code> (OWL 2 RL)</strong> inferred four defined classes
+    (<code>MeasuredFieldDay</code>, <code>AWDFieldDay</code>, <code>AWDManagedPlot</code>, <code>WaterLabelMismatchPlot</code>)
+    plus SOSA/PROV-O/inverse entailments. Because OWL 2 RL omits XSD datatype facets, the three datatype-facet classes
+    (<code>HotDay</code>, <code>HeavyRainDay</code>, <code>NegativeFluxObservation</code>) were materialized offline by reading
+    <code>owl:withRestrictions</code> directly from <code>ontology/rice_ch4.ttl</code> and are labelled
+    <span class="badge badge-hermit">inferred (HermiT-verified)</span> &mdash; independently verified with the HermiT reasoner
+    (run via Owlready2 in Python on the ontology plus data: consistent, 0 unsatisfiable classes, all 7 inferred counts matched).
+</div>
+
+<h2>Summary of All 7 Defined Classes</h2>
+<div class="table-wrap" style="margin-bottom:1.5rem;">
+    <table>
+        <thead>
+            <tr>
+                <th>Defined Class</th>
+                <th>Inference Label</th>
+                <th>OWL Definition</th>
+                <th class="num">Asserted in <code>data.ttl</code></th>
+                <th class="num">Inferred Count</th>
+                <th>How Produced</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in inferred.summary_cards %}
+            <tr>
+                <td class="mono"><strong>{{ c.uri }}</strong></td>
+                <td>
+                    <span class="badge {{ 'badge-hermit' if 'HermiT-verified' in c.badge else 'badge-owlrl' }}">{{ c.badge }}</span>
+                </td>
+                <td>{{ c.definition }}</td>
+                <td class="num">{{ c.asserted_count }}</td>
+                <td class="num"><strong>{{ "{:,}".format(c.inferred_count) }}</strong></td>
+                <td class="kpi-sub">{{ c.method }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Browse Inferred Instances</h2>
+<div class="tabs">
+    <button class="tab-btn active" onclick="showTab('hot', this)">HotDay ({{ inferred.hot_days|length }})</button>
+    <button class="tab-btn" onclick="showTab('rain', this)">HeavyRainDay ({{ inferred.heavy_rain_days|length }})</button>
+    <button class="tab-btn" onclick="showTab('neg', this)">NegativeFluxObservation ({{ inferred.negative_flux|length }})</button>
+    <button class="tab-btn" onclick="showTab('awdp', this)">AWDManagedPlot ({{ inferred.awd_plots|length }})</button>
+    <button class="tab-btn" onclick="showTab('cov', this)">MeasuredFieldDay &amp; AWDFieldDay</button>
+</div>
+
+<div id="tab-hot" class="tab-panel active">
+    <p class="kpi-sub" style="margin-bottom:0.5rem;">
+        <span class="badge badge-hermit">inferred (HermiT-verified)</span>
+        Unique site-year weather records with daily mean air temperature &ge; 28.0 &deg;C ({{ inferred.hot_days|length }} of {{ stats.weather_records }} site-year days).
+    </p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th class="num">DAT</th>
+                    <th class="num">Mean Air Temperature <span class="unit-tag">(&deg;C)</span></th>
+                    <th class="num">Daily Rainfall <span class="unit-tag">(mm day<sup>-1</sup>)</span></th>
+                    <th>Classification</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in inferred.hot_days %}
+                <tr>
+                    <td>{{ d.year }}</td>
+                    <td class="num">{{ d.dat }}</td>
+                    <td class="num"><strong>{{ "%.1f"|format(d.tavg) }}</strong></td>
+                    <td class="num">{{ "%.1f"|format(d.rain_mm) }}</td>
+                    <td><span class="badge badge-hermit">rice:HotDay &middot; inferred (HermiT-verified)</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-rain" class="tab-panel">
+    <p class="kpi-sub" style="margin-bottom:0.5rem;">
+        <span class="badge badge-hermit">inferred (HermiT-verified)</span>
+        Unique site-year weather records with daily rainfall &ge; 50.0 mm day<sup>-1</sup> ({{ inferred.heavy_rain_days|length }} of {{ stats.weather_records }} site-year days).
+    </p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th class="num">DAT</th>
+                    <th class="num">Daily Rainfall <span class="unit-tag">(mm day<sup>-1</sup>)</span></th>
+                    <th class="num">Mean Air Temperature <span class="unit-tag">(&deg;C)</span></th>
+                    <th>Classification</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in inferred.heavy_rain_days %}
+                <tr>
+                    <td>{{ d.year }}</td>
+                    <td class="num">{{ d.dat }}</td>
+                    <td class="num"><strong>{{ "%.1f"|format(d.rain_mm) }}</strong></td>
+                    <td class="num">{{ "%.1f"|format(d.tavg) }}</td>
+                    <td><span class="badge badge-hermit">rice:HeavyRainDay &middot; inferred (HermiT-verified)</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-neg" class="tab-panel">
+    <p class="kpi-sub" style="margin-bottom:0.5rem;">
+        <span class="badge badge-hermit">inferred (HermiT-verified)</span>
+        Measured CH<sub>4</sub> flux observations strictly below 0.0 g CH<sub>4</sub> m<sup>-2</sup> day<sup>-1</sup> ({{ inferred.negative_flux|length }} observations).
+    </p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field ID</th>
+                    <th>Year</th>
+                    <th class="num">DAT</th>
+                    <th class="num">CH<sub>4</sub> Flux <span class="unit-tag">(g CH<sub>4</sub> m<sup>-2</sup> day<sup>-1</sup>)</span></th>
+                    <th>Daily Water State</th>
+                    <th>Excel Treatment</th>
+                    <th>Classification</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in inferred.negative_flux %}
+                <tr>
+                    <td class="mono"><a href="/explore?year={{ r.year }}&plot_id={{ r.field_id }}">{{ r.field_id }}</a></td>
+                    <td>{{ r.year }}</td>
+                    <td class="num">{{ r.dat }}</td>
+                    <td class="num"><strong>{{ "%.6f"|format(r.ch4_flux) }}</strong></td>
+                    <td class="mono">{{ r.course_type }}</td>
+                    <td class="mono">{{ r.water_management }}</td>
+                    <td><span class="badge badge-hermit">inferred (HermiT-verified)</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-awdp" class="tab-panel">
+    <p class="kpi-sub" style="margin-bottom:0.5rem;">
+        <span class="badge badge-owlrl">inferred (owlrl + HermiT)</span>
+        All {{ inferred.awd_plots|length }} plots assigned an Excel <code>+awd</code> regime (<code>MidSeasonDrainageWithAWDRegime</code>).
+        Note: 3 plots in 2024 (<code>GJ2024010151</code>&ndash;<code>53</code>) are also flagged as <code>WaterLabelMismatchPlot</code> because their CSV has 0 AWD days.
+    </p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field ID</th>
+                    <th>Year</th>
+                    <th>Variety</th>
+                    <th>Water Treatment</th>
+                    <th class="num">Seasonal CH<sub>4</sub> <span class="unit-tag">(kg CH<sub>4</sub> ha<sup>-1</sup> season<sup>-1</sup>)</span></th>
+                    <th class="num">Grain Yield <span class="unit-tag">(g m<sup>-2</sup>)</span></th>
+                    <th>Inferred Classes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in inferred.awd_plots %}
+                <tr>
+                    <td class="mono"><a href="/explore?year={{ p.year }}&plot_id={{ p.field_id }}">{{ p.field_id }}</a></td>
+                    <td>{{ p.year }}</td>
+                    <td class="mono">{{ p.variety }}</td>
+                    <td class="mono">{{ p.water_management }}</td>
+                    <td class="num">{{ "%.3f"|format(p.seasonal_ch4) }}</td>
+                    <td class="num">{{ "%.1f"|format(p.grain_yield) }}</td>
+                    <td>
+                        <span class="badge badge-owlrl">AWDManagedPlot (inferred)</span>
+                        {% if p.is_mismatch %}
+                        <span class="badge badge-warn">WaterLabelMismatchPlot (inferred)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-cov" class="tab-panel">
+    <p class="kpi-sub" style="margin-bottom:0.5rem;">
+        <span class="badge badge-owlrl">inferred (owlrl + HermiT)</span>
+        Per-experiment breakdown of inferred <code>MeasuredFieldDay</code> ({{ "{:,}".format(stats.inferred_counts.MeasuredFieldDay) }} total), <code>AWDFieldDay</code> ({{ "{:,}".format(stats.inferred_counts.AWDFieldDay) }} total), and <code>AWDManagedPlot</code> ({{ stats.inferred_counts.AWDManagedPlot }} total).
+        See the <a href="/quality">Data Quality page</a> for full details on all {{ stats.inferred_counts.WaterLabelMismatchPlot }} inferred <code>WaterLabelMismatchPlot</code> instances.
+    </p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Experiment</th>
+                    <th class="num">Total Plots</th>
+                    <th class="num">AWDManagedPlot <span class="unit-tag">(inferred)</span></th>
+                    <th class="num">Total Field-Days</th>
+                    <th class="num">MeasuredFieldDay <span class="unit-tag">(inferred)</span></th>
+                    <th class="num">AWDFieldDay <span class="unit-tag">(inferred)</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in inferred.coverage_rows %}
+                <tr>
+                    <td>{{ row.year }}</td>
+                    <td class="mono">Exp {{ row.exp_code }}</td>
+                    <td class="num">{{ row.total_plots }}</td>
+                    <td class="num"><strong>{{ row.awd_managed_plots }}</strong></td>
+                    <td class="num">{{ "{:,}".format(row.total_field_days) }}</td>
+                    <td class="num"><strong>{{ "{:,}".format(row.measured_days) }}</strong></td>
+                    <td class="num"><strong>{{ "{:,}".format(row.awd_days) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function showTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+</script>
+{% endblock %}

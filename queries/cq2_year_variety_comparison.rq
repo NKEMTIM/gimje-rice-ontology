@@ -1,0 +1,19 @@
+# CQ2: Seasonal CH4 and grain yield comparison by year and rice variety
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?year ?rice_variety
+       (COUNT(?plot) AS ?plot_count)
+       (AVG(?ch4) AS ?avg_seasonal_ch4)
+       (AVG(?yield) AS ?avg_grain_yield)
+       (MIN(?ch4) AS ?min_seasonal_ch4)
+       (MAX(?ch4) AS ?max_seasonal_ch4)
+WHERE {
+    ?plot a rice:FieldPlot ;
+          rice:inGrowingSeason/rice:hasYear ?year ;
+          rice:hasRiceVariety/skos:notation ?rice_variety ;
+          rice:hasSeasonalCH4 ?ch4 ;
+          rice:hasGrainYield ?yield .
+}
+GROUP BY ?year ?rice_variety
+ORDER BY ?year

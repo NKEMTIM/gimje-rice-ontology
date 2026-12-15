@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Preset SPARQL 1.1 Queries</h1>
+<p class="lead">
+    Run any of the 11 competency-question SPARQL queries (CQ1&ndash;CQ8, including detailed and per-plot views)
+    directly against the loaded RDF Knowledge Graph
+    (<code>rice_ch4.ttl</code> + <code>data.ttl</code> + pre-materialized <code>inferred.ttl</code> = {{ "{:,}".format(stats.total_triples) }} triples).
+</p>
+
+<div class="preset-list">
+    {% for p in presets %}
+    <a href="/sparql?preset={{ p.id }}" class="preset-pill {{ 'active' if selected_preset.id == p.id else '' }}">
+        {{ p.short_label }}: {{ p.title.split('—')[1].strip() }}
+    </a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+        <h2 style="margin:0;">{{ selected_preset.title }}</h2>
+        <span class="badge {{ 'badge-hermit' if 'HermiT-verified' in selected_preset.badge else ('badge-owlrl' if 'inferred' in selected_preset.badge else 'badge-neutral') }}">
+            {{ selected_preset.badge }}
+        </span>
+    </div>
+    <p class="kpi-sub" style="margin-top:0;"><strong>Units:</strong> {{ selected_preset.units_note }}</p>
+
+    <form method="post" action="/sparql">
+        <input type="hidden" name="preset_id" value="{{ selected_preset.id }}">
+        <textarea name="query_text" class="sparql-box" spellcheck="false">{{ query_text }}</textarea>
+        <div style="margin-top:0.65rem; display:flex; align-items:center; gap:0.75rem;">
+            <button type="submit" class="btn btn-primary">Run SPARQL Query</button>
+            <span class="kpi-sub">Read-only <code>SELECT</code> / <code>ASK</code> queries only.</span>
+        </div>
+    </form>
+</div>
+
+{% if error %}
+<div class="banner banner-warn">
+    <strong>Query Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+{% if result %}
+<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:1rem; margin-bottom:0.45rem;">
+    <div>
+        <h2 style="margin:0;">Query Results</h2>
+        <span class="kpi-sub">
+            {% if result.truncated %}
+                Showing first {{ result.display_count }} of <strong>{{ result.row_count }}</strong> rows
+            {% else %}
+                {{ result.row_count }} rows
+            {% endif %}
+            &middot; {{ result.elapsed_ms }} ms
+        </span>
+    </div>
+    <form method="post" action="/sparql/export.csv" style="margin:0;">
+        <input type="hidden" name="preset_id" value="{{ selected_preset.id }}">
+        <input type="hidden" name="query_text" value="{{ query_text }}">
+        <button type="submit" class="btn btn-outline btn-sm">Download Full Results (CSV &mdash; {{ result.row_count }} rows)</button>
+    </form>
+</div>
+{% if result.extra_summary %}
+<div class="banner banner-info" style="margin-bottom:0.75rem;">
+    <strong>Separate Counts:</strong> {{ result.extra_summary }}
+</div>
+{% endif %}
+{% if result.truncated %}
+<div class="banner banner-info" style="margin-bottom:0.75rem;">
+    Displaying the first <strong>{{ result.display_count }}</strong> of <strong>{{ result.row_count }}</strong> total rows to keep the page readable.
+    Use <strong>Download Full Results (CSV)</strong> above to retrieve all {{ result.row_count }} rows.
+</div>
+{% endif %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                {% for col in result.columns %}
+                <th class="mono">{{ col }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% if result.display_rows %}
+                {% for row in result.display_rows %}
+                <tr>
+                    {% for cell in row %}
+                    <td class="{{ 'mono' if cell.startswith('GJ') or cell.startswith('[INFERRED]') else '' }}">
+                        {% if cell.startswith('[INFERRED]') %}
+                            <span class="badge badge-hermit">{{ cell }}</span>
+                        {% else %}
+                            {{ cell }}
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="{{ result.columns|length }}">0 rows returned.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

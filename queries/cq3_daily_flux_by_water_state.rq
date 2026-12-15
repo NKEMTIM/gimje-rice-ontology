@@ -1,0 +1,42 @@
+# CQ3: Measured daily CH4 flux statistics grouped by daily water course state (course_type),
+# distinguishing measured field-day observations from distinct site-year-DAT calendar days,
+# and reporting ALL peak flux DAT(s) (including ties) via pre-aggregated subquery.
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?course_type
+       ?measured_obs_count
+       ?distinct_calendar_days
+       ?avg_ch4_flux
+       ?min_ch4_flux
+       ?max_ch4_flux
+       (GROUP_CONCAT(DISTINCT STR(?peak_dat); separator=", ") AS ?peak_flux_dats)
+       (GROUP_CONCAT(DISTINCT CONCAT(STR(?peak_year), " DAT ", STR(?peak_dat), " (", ?peak_field_id, ")"); separator="; ") AS ?peak_flux_details)
+WHERE {
+    {
+        SELECT ?course_type
+               (COUNT(DISTINCT ?obs) AS ?measured_obs_count)
+               (COUNT(DISTINCT ?weather) AS ?distinct_calendar_days)
+               (AVG(?flux) AS ?avg_ch4_flux)
+               (MIN(?flux) AS ?min_ch4_flux)
+               (MAX(?flux) AS ?max_ch4_flux)
+        WHERE {
+            ?obs a rice:MethaneFluxObservation ;
+                 rice:hasMethaneFlux ?flux ;
+                 rice:recordedOnFieldDay ?fd .
+            ?fd rice:hasWaterCourseState/skos:notation ?course_type ;
+                rice:hasDailyWeather ?weather .
+        }
+        GROUP BY ?course_type
+    }
+    ?peak_obs a rice:MethaneFluxObservation ;
+              rice:hasMethaneFlux ?peak_flux ;
+              rice:hasDAT ?peak_dat ;
+              rice:observedPlot ?peak_plot ;
+              rice:recordedOnFieldDay/rice:hasWaterCourseState/skos:notation ?course_type .
+    ?peak_plot rice:hasFieldId ?peak_field_id ;
+               rice:inGrowingSeason/rice:hasYear ?peak_year .
+    FILTER(?peak_flux = ?max_ch4_flux)
+}
+GROUP BY ?course_type ?measured_obs_count ?distinct_calendar_days ?avg_ch4_flux ?min_ch4_flux ?max_ch4_flux
+ORDER BY DESC(?avg_ch4_flux)

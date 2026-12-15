@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>RDF Downloads (Turtle &amp; RDF/XML)</h1>
+<p class="lead">
+    Download the OWL 2 DL ontology, asserted instance graph, pre-materialized inferred triples, or the full merged
+    knowledge graph in standard W3C <strong>Turtle (<code>.ttl</code>)</strong> or <strong>RDF/XML (<code>.rdf</code>)</strong> format.
+</p>
+
+<div class="grid-2">
+    {% for item in download_items %}
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem;">
+            <h3>{{ item.title }}</h3>
+            <span class="badge badge-neutral">{{ "{:,}".format(item.triples) }} triples</span>
+        </div>
+        <p class="kpi-sub" style="margin:0.35rem 0 0.85rem;">{{ item.description }}</p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a class="btn btn-primary btn-sm" href="/download/{{ item.key }}.ttl">Download Turtle (.ttl)</a>
+            <a class="btn btn-outline btn-sm" href="/download/{{ item.key }}.rdf">Download RDF/XML (.rdf)</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Opening in Prot&eacute;g&eacute;</h3>
+    <p class="kpi-sub" style="margin:0;">
+        <code>rice_ch4.ttl</code> is self-contained OWL 2 DL (no external HTTP <code>owl:imports</code>) and can be opened directly in Prot&eacute;g&eacute;.
+        For DL classification of ontology + asserted instances, merge <code>rice_ch4.ttl</code> and <code>data.ttl</code>
+        (without <code>inferred.ttl</code>) so a DL reasoner computes all 7 defined classes from scratch.
+    </p>
+</div>
+{% endblock %}

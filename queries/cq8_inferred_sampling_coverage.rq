@@ -1,0 +1,31 @@
+# CQ8 [INFERRED]: Sampling coverage and AWD day counts per year/experiment
+# using INFERRED classes MeasuredFieldDay, AWDFieldDay, and AWDManagedPlot
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+
+SELECT ?year ?exp_code
+       (COUNT(DISTINCT ?plot) AS ?total_plots)
+       (COUNT(DISTINCT ?awd_plot) AS ?inferred_awd_managed_plots)
+       (COUNT(DISTINCT ?fd) AS ?total_field_days)
+       (COUNT(DISTINCT ?mfd) AS ?inferred_measured_days)
+       (COUNT(DISTINCT ?awdfd) AS ?inferred_awd_days)
+WHERE {
+    ?plot a rice:FieldPlot ;
+          rice:inGrowingSeason/rice:hasYear ?year ;
+          rice:belongsToExperiment/rice:hasExperimentCode ?exp_code .
+    ?fd a rice:FieldDayRecord ;
+        rice:forPlot ?plot .
+    OPTIONAL {
+        ?plot a rice:AWDManagedPlot .
+        BIND(?plot AS ?awd_plot)
+    }
+    OPTIONAL {
+        ?fd a rice:MeasuredFieldDay .
+        BIND(?fd AS ?mfd)
+    }
+    OPTIONAL {
+        ?fd a rice:AWDFieldDay .
+        BIND(?fd AS ?awdfd)
+    }
+}
+GROUP BY ?year ?exp_code
+ORDER BY ?year ?exp_code

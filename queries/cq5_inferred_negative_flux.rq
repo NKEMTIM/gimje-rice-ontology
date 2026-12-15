@@ -1,0 +1,16 @@
+# CQ5 [INFERRED]: All 31 INFERRED NegativeFluxObservation (ch4_flux < 0) instances
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?field_id ?year ?dat ?ch4_flux ?course_type ?water_management
+WHERE {
+    ?obs a rice:NegativeFluxObservation ;
+         rice:hasMethaneFlux ?ch4_flux ;
+         rice:hasDAT ?dat ;
+         rice:observedPlot ?plot ;
+         rice:recordedOnFieldDay/rice:hasWaterCourseState/skos:notation ?course_type .
+    ?plot rice:hasFieldId ?field_id ;
+          rice:inGrowingSeason/rice:hasYear ?year ;
+          rice:hasWaterManagement/skos:notation ?water_management .
+}
+ORDER BY ?ch4_flux ?year ?field_id ?dat

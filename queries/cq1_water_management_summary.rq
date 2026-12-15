@@ -1,0 +1,21 @@
+# CQ1: Seasonal CH4 and grain yield summary (avg, min, max) by year and water management regime
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?year ?water_management
+       (COUNT(DISTINCT ?plot) AS ?plot_count)
+       (AVG(?ch4) AS ?avg_seasonal_ch4)
+       (MIN(?ch4) AS ?min_seasonal_ch4)
+       (MAX(?ch4) AS ?max_seasonal_ch4)
+       (AVG(?yield) AS ?avg_grain_yield)
+       (MIN(?yield) AS ?min_grain_yield)
+       (MAX(?yield) AS ?max_grain_yield)
+WHERE {
+    ?plot a rice:FieldPlot ;
+          rice:inGrowingSeason/rice:hasYear ?year ;
+          rice:hasWaterManagement/skos:notation ?water_management ;
+          rice:hasSeasonalCH4 ?ch4 ;
+          rice:hasGrainYield ?yield .
+}
+GROUP BY ?year ?water_management
+ORDER BY ?year ?water_management

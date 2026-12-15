@@ -1,0 +1,175 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rice: <http://example.org/gimje-rice-ch4/ontology#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# Compact SHACL Shapes — Cardinalities, Required Properties,
+# and sh:Warning Reports for the Two Known Data Anomalies
+#################################################################
+
+rice:FieldPlotShape a sh:NodeShape ;
+    sh:targetClass rice:FieldPlot ;
+    sh:property [
+        sh:path rice:hasFieldId ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path rice:hasRiceVariety ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:RiceVariety ;
+    ] ;
+    sh:property [
+        sh:path rice:hasWaterManagement ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:WaterManagementRegime ;
+    ] ;
+    sh:property [
+        sh:path rice:hasSoilTexture ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:SoilTexture ;
+    ] ;
+    sh:property [
+        sh:path rice:locatedAtSite ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:ExperimentSite ;
+    ] ;
+    sh:property [
+        sh:path rice:belongsToExperiment ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:FieldExperiment ;
+    ] ;
+    sh:property [
+        sh:path rice:inGrowingSeason ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:GrowingSeason ;
+    ] ;
+    sh:property [
+        sh:path rice:reportedInStudy ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:ResearchStudy ;
+    ] ;
+    sh:property [
+        sh:path rice:hasPlantingDate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+    ] ;
+    sh:property [
+        sh:path rice:hasHarvestingDate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+    ] ;
+    sh:property [
+        sh:path rice:hasGrainYield ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path rice:hasSeasonalCH4 ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+    ] ;
+    # Known Anomaly 1: 6 plots in 2024 with Excel vs CSV water-management mismatch
+    sh:property [
+        sh:path rice:hasDataQualityFlag ;
+        sh:qualifiedValueShape [ sh:class rice:WaterLabelMismatchFlag ] ;
+        sh:qualifiedMaxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "Known data anomaly: Excel water_management label disagrees with CSV daily course_type schedule." ;
+    ] .
+
+rice:DailyWeatherRecordShape a sh:NodeShape ;
+    sh:targetClass rice:DailyWeatherRecord ;
+    sh:property [
+        sh:path rice:inGrowingSeason ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:GrowingSeason ;
+    ] ;
+    sh:property [
+        sh:path rice:observedAtSite ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:ExperimentSite ;
+    ] ;
+    sh:property [
+        sh:path rice:hasDAT ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path rice:hasAverageTemperature ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path rice:hasRainfall ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+    ] .
+
+rice:FieldDayRecordShape a sh:NodeShape ;
+    sh:targetClass rice:FieldDayRecord ;
+    sh:property [
+        sh:path rice:forPlot ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:FieldPlot ;
+    ] ;
+    sh:property [
+        sh:path rice:hasDAT ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path rice:hasDailyWeather ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:DailyWeatherRecord ;
+    ] ;
+    sh:property [
+        sh:path rice:hasWaterCourseState ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:WaterCourseState ;
+    ] ;
+    sh:property [
+        sh:path rice:hasFieldDayFluxObservation ;
+        sh:maxCount 1 ;
+        sh:class rice:MethaneFluxObservation ;
+    ] .
+
+rice:MethaneFluxObservationShape a sh:NodeShape ;
+    sh:targetClass rice:MethaneFluxObservation ;
+    sh:property [
+        sh:path rice:observedPlot ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:FieldPlot ;
+    ] ;
+    sh:property [
+        sh:path rice:recordedOnFieldDay ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class rice:FieldDayRecord ;
+    ] ;
+    sh:property [
+        sh:path rice:hasDAT ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path sosa:observedProperty ;
+        sh:minCount 1 ;
+        sh:hasValue rice:Prop_MethaneFlux ;
+    ] ;
+    sh:property [
+        sh:path rice:hasMethaneFlux ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+    ] ;
+    # Known Anomaly 2: 31 measured ch4_flux readings below 0
+    sh:property [
+        sh:path rice:hasMethaneFlux ;
+        sh:minInclusive 0 ;
+        sh:severity sh:Warning ;
+        sh:message "Known data anomaly: measured ch4_flux is below 0 (preserved unchanged)." ;
+    ] .

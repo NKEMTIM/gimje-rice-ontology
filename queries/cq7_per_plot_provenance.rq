@@ -1,0 +1,26 @@
+# CQ7 per plot [INFERRED PROV-O]: Plot-level provenance, director, experiment, and site coordinates
+# for all 60 field plots (1 row per plot) using inferred PROV-O superproperties.
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?field_id ?year ?exp_code ?study_label ?director_label ?site_label ?lat ?lon
+WHERE {
+    ?plot a rice:FieldPlot ;
+          rice:hasFieldId ?field_id ;
+          rice:inGrowingSeason/rice:hasYear ?year ;
+          prov:wasDerivedFrom ?study ;
+          prov:wasGeneratedBy ?exp ;
+          rice:locatedAtSite ?site .
+    ?study a rice:ResearchStudy ;
+           rdfs:label ?study_label .
+    ?exp a rice:FieldExperiment ;
+         rice:hasExperimentCode ?exp_code ;
+         prov:wasAssociatedWith ?director .
+    ?director a rice:Researcher ;
+              rdfs:label ?director_label .
+    ?site rdfs:label ?site_label ;
+          rice:hasLatitude ?lat ;
+          rice:hasLongitude ?lon .
+}
+ORDER BY ?field_id

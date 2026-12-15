@@ -1,0 +1,37 @@
+# CQ4 detailed [INFERRED]: Individual HotDay (tavg >= 28 °C) and HeavyRainDay (rain_mm >= 50 mm/day)
+# weather records paired with all measured CH4 flux observations on those days.
+# Uses OPTIONAL so extreme weather days with no gas-chamber sampling are preserved as "Not sampled".
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?inferred_class ?year ?site_label ?dat ?weather_value ?weather_unit ?field_id ?ch4_flux ?course_type
+WHERE {
+    {
+        ?weather a rice:HotDay ;
+                 rice:hasAverageTemperature ?weather_value .
+        BIND("[INFERRED] rice:HotDay" AS ?inferred_class)
+        BIND("°C" AS ?weather_unit)
+    }
+    UNION
+    {
+        ?weather a rice:HeavyRainDay ;
+                 rice:hasRainfall ?weather_value .
+        BIND("[INFERRED] rice:HeavyRainDay" AS ?inferred_class)
+        BIND("mm per day" AS ?weather_unit)
+    }
+    ?weather rice:inGrowingSeason/rice:hasYear ?year ;
+             rice:observedAtSite/rdfs:label ?site_label ;
+             rice:hasDAT ?dat .
+    OPTIONAL {
+        ?fd rice:hasDailyWeather ?weather ;
+            rice:hasFieldDayFluxObservation ?obs ;
+            rice:forPlot/rice:hasFieldId ?obs_field_id ;
+            rice:hasWaterCourseState/skos:notation ?obs_course .
+        ?obs rice:hasMethaneFlux ?obs_flux .
+    }
+    BIND(IF(BOUND(?obs_field_id), ?obs_field_id, "Not sampled") AS ?field_id)
+    BIND(IF(BOUND(?obs_flux), ?obs_flux, "Not sampled") AS ?ch4_flux)
+    BIND(IF(BOUND(?obs_course), ?obs_course, "Not sampled") AS ?course_type)
+}
+ORDER BY ?inferred_class ?year ?dat ?field_id

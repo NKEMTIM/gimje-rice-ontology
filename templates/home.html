@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Gimje Rice-Field Methane (CH<sub>4</sub>) Semantic Web Service</h1>
+<p class="lead">
+    An OWL 2 DL ontology-backed Semantic Web service for the Gimje, Korea rice paddy methane and water management
+    experiments (2022&ndash;2024). Powered by FastAPI + <code>rdflib</code> with pre-loaded ontology
+    (<code>rice_ch4.ttl</code>), asserted RDF (<code>data.ttl</code>), and pre-materialized inferences (<code>inferred.ttl</code>).
+</p>
+
+<div class="grid-4">
+    <div class="card">
+        <div class="kpi-label">Experimental Field Plots</div>
+        <div class="kpi-value">{{ stats.plots }}</div>
+        <div class="kpi-sub">3 growing seasons (2022&ndash;2024) &middot; {{ stats.sites }} sites</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Field-Day Records</div>
+        <div class="kpi-value">{{ "{:,}".format(stats.field_days) }}</div>
+        <div class="kpi-sub">{{ stats.weather_records }} unique site-year weather days</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Measured CH<sub>4</sub> Observations</div>
+        <div class="kpi-value">{{ "{:,}".format(stats.flux_observations) }}</div>
+        <div class="kpi-sub">{{ "{:,}".format(stats.blank_flux_days) }} non-sampling days left blank (not zeroed)</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Total RDF Triples</div>
+        <div class="kpi-value">{{ "{:,}".format(stats.total_triples) }}</div>
+        <div class="kpi-sub">{{ "{:,}".format(stats.ontology_triples) }} ont + {{ "{:,}".format(stats.data_triples) }} data + {{ "{:,}".format(stats.inferred_triples) }} inferred</div>
+    </div>
+</div>
+
+<h2>Growing Seasons Overview</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Year</th>
+                <th>Rice Variety</th>
+                <th>Site Coordinates <span class="unit-tag">(assumed WGS84 deg)</span></th>
+                <th class="num">Plots</th>
+                <th class="num">Avg Seasonal CH<sub>4</sub> <span class="unit-tag">(kg CH<sub>4</sub> ha<sup>-1</sup> season<sup>-1</sup>)*</span></th>
+                <th class="num">Min&ndash;Max Seasonal CH<sub>4</sub> <span class="unit-tag">(kg CH<sub>4</sub> ha<sup>-1</sup> season<sup>-1</sup>)*</span></th>
+                <th class="num">Avg Grain Yield <span class="unit-tag">(g m<sup>-2</sup>)</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in year_summary %}
+            <tr>
+                <td><strong>{{ row.year }}</strong></td>
+                <td class="mono">{{ row.variety }}</td>
+                <td class="mono">{{ "%.3f"|format(row.lat) }}, {{ "%.3f"|format(row.lon) }}</td>
+                <td class="num">{{ row.plot_count }}</td>
+                <td class="num">{{ "%.2f"|format(row.avg_ch4) }}</td>
+                <td class="num">{{ "%.2f"|format(row.min_ch4) }} &ndash; {{ "%.2f"|format(row.max_ch4) }}</td>
+                <td class="num">{{ "%.1f"|format(row.avg_yield) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="kpi-sub" style="margin-top:0.4rem;">
+    * Units taken verbatim from Zenodo DOI {{ provenance.doi }}. See the <a href="/quality">Data Quality page</a> for the factor-of-10 unit scale caveat between daily flux and seasonal CH<sub>4</sub>.
+</p>
+
+<h2>Pre-Materialized Inferred Classes (7 OWL 2 DL Defined Classes)</h2>
+<div class="grid-4">
+    {% for c in inferred_cards %}
+    <div class="card">
+        <div style="margin-bottom:0.35rem;">
+            <span class="badge {{ 'badge-hermit' if 'HermiT-verified' in c.badge else 'badge-owlrl' }}">{{ c.badge }}</span>
+        </div>
+        <h3 class="mono">{{ c.uri }}</h3>
+        <div class="kpi-value">{{ "{:,}".format(c.inferred_count) }}</div>
+        <div class="kpi-sub">{{ c.definition }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<h2>Quick Navigation</h2>
+<div class="grid-4">
+    <div class="card">
+        <h3>Explore Data &amp; Charts</h3>
+        <p class="kpi-sub">Filter 60 plots by year and water treatment, inspect daily temperature, rainfall, and CH<sub>4</sub> flux points.</p>
+        <a class="btn btn-primary btn-sm" href="/explore">Open Explorer</a>
+    </div>
+    <div class="card">
+        <h3>Inferred Results</h3>
+        <p class="kpi-sub">Inspect all 7 pre-materialized OWL defined classes with clear reasoner provenance.</p>
+        <a class="btn btn-primary btn-sm" href="/inferred">View Inferred Classes</a>
+    </div>
+    <div class="card">
+        <h3>Preset SPARQL Queries</h3>
+        <p class="kpi-sub">Run the 8 competency-question SPARQL 1.1 queries directly on the loaded RDF graph.</p>
+        <a class="btn btn-primary btn-sm" href="/sparql">Run SPARQL</a>
+    </div>
+    <div class="card">
+        <h3>Data Quality &amp; Downloads</h3>
+        <p class="kpi-sub">Audit the 6 mismatched plots, 31 negative fluxes, unit caveat, or download Turtle / RDF/XML.</p>
+        <a class="btn btn-outline btn-sm" href="/quality">Data Quality</a>
+        <a class="btn btn-outline btn-sm" href="/downloads">RDF Downloads</a>
+    </div>
+</div>
+{% endblock %}

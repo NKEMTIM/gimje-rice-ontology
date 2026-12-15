@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/style.css">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">
+                Gimje Rice-Field CH<sub>4</sub> KG
+                <span>OWL 2 DL &middot; SOSA/SSN &middot; PROV-O</span>
+            </a>
+            <nav class="nav">
+                <a href="/" class="{{ 'active' if active_nav == 'home' else '' }}">Home</a>
+                <a href="/explore" class="{{ 'active' if active_nav == 'explore' else '' }}">Explore</a>
+                <a href="/inferred" class="{{ 'active' if active_nav == 'inferred' else '' }}">Inferred Results</a>
+                <a href="/sparql" class="{{ 'active' if active_nav == 'sparql' else '' }}">SPARQL Queries</a>
+                <a href="/downloads" class="{{ 'active' if active_nav == 'downloads' else '' }}">RDF Downloads</a>
+                <a href="/quality" class="{{ 'active' if active_nav == 'quality' else '' }}">Data Quality</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="provenance-footer">
+        <div class="footer-inner">
+            <div>
+                <strong>Service built by Mmoya Patience Nkem</strong> &middot;
+                <strong>Dataset Provenance:</strong> {{ provenance.creator }} &middot;
+                <strong>DOI:</strong> <a href="{{ provenance.doi_url }}" target="_blank" rel="noopener">{{ provenance.doi }}</a> &middot;
+                <strong>License:</strong> <a href="{{ provenance.license_url }}" target="_blank" rel="noopener">{{ provenance.license }}</a>
+            </div>
+            <div>
+                {{ provenance.method }} &middot; {{ provenance.version }} &middot;
+                Loaded graph: {{ "{:,}".format(stats.total_triples) }} RDF triples
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

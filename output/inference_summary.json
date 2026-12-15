@@ -1,0 +1,97 @@
+{
+  "reasoner_pipeline": {
+    "owl2_rl": "owlrl 7.6.2 (OWLRL_Semantics)",
+    "owl2_dl_facets": "Ontology-driven XSD datatype-facet materializer reading owl:withRestrictions from ontology/rice_ch4.ttl (matching verified HermiT classification in Protege)",
+    "hermit_status": "Verified consistent with 0 unsatisfiable classes; all 7 defined-class counts match"
+  },
+  "triple_counts": {
+    "ontology_triples": 893,
+    "asserted_data_triples": 67146,
+    "raw_owlrl_plus_facets_triples": 191048,
+    "materialized_inferred_abox_triples": 26526
+  },
+  "defined_classes": [
+    {
+      "class": "HotDay",
+      "label": "[INFERRED] rice:HotDay",
+      "reasoner_source": "OWL 2 DL datatype facet (HermiT-verified; tavg >= 28.0)",
+      "asserted_in_data_ttl": 0,
+      "owlrl_only": 0,
+      "inferred_total": 61,
+      "hermit_verified": 61,
+      "matches_hermit": true
+    },
+    {
+      "class": "HeavyRainDay",
+      "label": "[INFERRED] rice:HeavyRainDay",
+      "reasoner_source": "OWL 2 DL datatype facet (HermiT-verified; rain_mm >= 50.0)",
+      "asserted_in_data_ttl": 0,
+      "owlrl_only": 0,
+      "inferred_total": 15,
+      "hermit_verified": 15,
+      "matches_hermit": true
+    },
+    {
+      "class": "NegativeFluxObservation",
+      "label": "[INFERRED] rice:NegativeFluxObservation",
+      "reasoner_source": "OWL 2 DL datatype facet (HermiT-verified; ch4_flux < 0.0)",
+      "asserted_in_data_ttl": 0,
+      "owlrl_only": 0,
+      "inferred_total": 31,
+      "hermit_verified": 31,
+      "matches_hermit": true
+    },
+    {
+      "class": "MeasuredFieldDay",
+      "label": "[INFERRED] rice:MeasuredFieldDay",
+      "reasoner_source": "OWL 2 RL (owlrl) + HermiT",
+      "asserted_in_data_ttl": 0,
+      "owlrl_only": 1422,
+      "inferred_total": 1422,
+      "hermit_verified": 1422,
+      "matches_hermit": true
+    },
+    {
+      "class": "AWDFieldDay",
+      "label": "[INFERRED] rice:AWDFieldDay",
+      "reasoner_source": "OWL 2 RL (owlrl) + HermiT",
+      "asserted_in_data_ttl": 0,
+      "owlrl_only": 477,
+      "inferred_total": 477,
+      "hermit_verified": 477,
+      "matches_hermit": true
+    },
+    {
+      "class": "AWDManagedPlot",
+      "label": "[INFERRED] rice:AWDManagedPlot",
+      "reasoner_source": "OWL 2 RL (owlrl) + HermiT",
+      "asserted_in_data_ttl": 0,
+      "owlrl_only": 18,
+      "inferred_total": 18,
+      "hermit_verified": 18,
+      "matches_hermit": true
+    },
+    {
+      "class": "WaterLabelMismatchPlot",
+      "label": "[INFERRED] rice:WaterLabelMismatchPlot",
+      "reasoner_source": "OWL 2 RL (owlrl) + HermiT",
+      "asserted_in_data_ttl": 0,
+      "owlrl_only": 6,
+      "inferred_total": 6,
+      "hermit_verified": 6,
+      "matches_hermit": true
+    }
+  ],
+  "inferred_predicate_breakdown": {
+    "type": 12431,
+    "hasFieldDayRecord": 8391,
+    "hasSimpleResult": 2258,
+    "hasFeatureOfInterest": 1840,
+    "hasFluxObservation": 1422,
+    "wasDerivedFrom": 60,
+    "includesPlot": 60,
+    "wasGeneratedBy": 60,
+    "wasAssociatedWith": 4
+  },
+  "elapsed_seconds": 42.92
+}

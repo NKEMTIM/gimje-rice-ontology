@@ -1,0 +1,14 @@
+proof/02_pandas_check.py — Independent Pandas Check vs HermiT
+Unique site-year-day weather rows: 418
+Total field-day CSV rows:          8391
+Total Excel plots:                 60
+
+Class / Check                                      Pandas   HermiT     Status
+------------------------------------------------------------------------------
+HotDay (tavg >= 28)                                    61       61         OK
+HeavyRainDay (rain_mm >= 50)                           15       15         OK
+NegativeFlux (ch4_flux < 0)                            31       31         OK
+MeasuredFieldDay (ch4_flux not blank)                1422     1422         OK
+AWDFieldDay (course_type == awd)                      477      477         OK
+AWDManagedPlot (water_management contains +awd)        18       18         OK
+WaterLabelMismatchPlot (label vs CSV awd)               6        6         OK

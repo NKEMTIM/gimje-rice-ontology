@@ -1,0 +1,27 @@
+# CQ4 [INFERRED]: Summary of INFERRED HotDay (tavg >= 28) and HeavyRainDay (rain >= 50)
+# per year, along with average measured CH4 flux on those inferred extreme weather days.
+PREFIX rice: <http://example.org/gimje-rice-ch4/ontology#>
+
+SELECT ?inferred_class ?year
+       (COUNT(DISTINCT ?weather) AS ?inferred_weather_days)
+       (COUNT(?obs) AS ?measured_flux_obs_on_days)
+       (IF(COUNT(?obs) > 0, AVG(?flux), "not sampled") AS ?avg_ch4_flux_on_days)
+WHERE {
+    {
+        ?weather a rice:HotDay .
+        BIND("[INFERRED] rice:HotDay" AS ?inferred_class)
+    }
+    UNION
+    {
+        ?weather a rice:HeavyRainDay .
+        BIND("[INFERRED] rice:HeavyRainDay" AS ?inferred_class)
+    }
+    ?weather rice:inGrowingSeason/rice:hasYear ?year .
+    OPTIONAL {
+        ?fd rice:hasDailyWeather ?weather ;
+            rice:hasFieldDayFluxObservation ?obs .
+        ?obs rice:hasMethaneFlux ?flux .
+    }
+}
+GROUP BY ?inferred_class ?year
+ORDER BY ?inferred_class ?year

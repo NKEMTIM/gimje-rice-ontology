@@ -1,0 +1,954 @@
+@prefix : <http://example.org/gimje-rice-ch4/ontology#> .
+@prefix rice: <http://example.org/gimje-rice-ch4/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix ssn: <http://www.w3.org/ns/ssn/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+#################################################################
+# Ontology Metadata
+#################################################################
+
+<http://example.org/gimje-rice-ch4/ontology> a owl:Ontology ;
+    dcterms:title "Gimje Rice-Field Methane (CH4) & Water Management Ontology"@en ;
+    dcterms:description "An OWL 2 DL domain ontology modeling experimental rice field plots in Gimje, Korea (2022–2024), daily water management states, site-year meteorological conditions, periodic methane (CH4) flux observations measured via static chambers (dataset version v1, published 2025-09-13), provenance, and transparent data-quality flags."@en ;
+    dcterms:creator "Hyoung Seok Lee, Rural Development Administration, Korea"@en ;
+    dcterms:identifier "doi:10.5281/zenodo.17111992" ;
+    dcterms:source <https://doi.org/10.5281/zenodo.17111992> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:issued "2025-09-13" ;
+    owl:versionInfo "1.1.0 (dataset v1, published 2025-09-13)" ;
+    rdfs:comment "Self-contained OWL 2 DL ontology using MIREOT declarations for reused W3C SOSA/SSN, PROV-O, SKOS, and Dublin Core Terms so that it loads cleanly offline in Protégé and validates under HermiT without remote import errors. Dataset provenance: Hyoung Seok Lee, Rural Development Administration, Korea; DOI 10.5281/zenodo.17111992 (https://doi.org/10.5281/zenodo.17111992); License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); Measurement method: static chambers; Dataset version v1, published 2025-09-13."@en .
+
+
+#################################################################
+# Annotation Properties (W3C Dublin Core & SKOS)
+#################################################################
+
+dcterms:title a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:creator a owl:AnnotationProperty .
+dcterms:bibliographicCitation a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+dcterms:identifier a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:issued a owl:AnnotationProperty .
+
+skos:prefLabel a owl:AnnotationProperty .
+skos:altLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:editorialNote a owl:AnnotationProperty .
+skos:notation a owl:AnnotationProperty .
+
+
+#################################################################
+# Reused W3C Standard Classes (MIREOT Declarations)
+#################################################################
+
+sosa:FeatureOfInterest a owl:Class ;
+    rdfs:label "Feature of Interest"@en ;
+    rdfs:comment "SOSA: The thing whose property is being estimated or calculated in the course of an Observation."@en .
+
+sosa:Observation a owl:Class ;
+    rdfs:label "Observation"@en ;
+    rdfs:comment "SOSA: Act of carrying out an observation procedure to estimate or calculate a value of a property of a FeatureOfInterest."@en .
+
+ssn:Property a owl:Class ;
+    rdfs:label "Property"@en ;
+    rdfs:comment "SSN: A quality of an entity that can be observed or acted upon."@en .
+
+sosa:ObservableProperty a owl:Class ;
+    rdfs:subClassOf ssn:Property ;
+    rdfs:label "Observable Property"@en ;
+    rdfs:comment "SOSA: An observable quality (property, characteristic) of a FeatureOfInterest."@en .
+
+prov:Entity a owl:Class ;
+    rdfs:label "PROV Entity"@en ;
+    rdfs:comment "PROV-O: A physical, digital, conceptual, or other kind of thing with some fixed aspects."@en .
+
+prov:Activity a owl:Class ;
+    rdfs:label "PROV Activity"@en ;
+    rdfs:comment "PROV-O: Something that occurs over a period of time and acts upon or with entities."@en .
+
+prov:Agent a owl:Class ;
+    rdfs:label "PROV Agent"@en ;
+    rdfs:comment "PROV-O: Something that bears some form of responsibility for an activity taking place or for the existence of an entity."@en .
+
+skos:Concept a owl:Class ;
+    rdfs:label "SKOS Concept"@en ;
+    rdfs:comment "SKOS: An idea or notion; a unit of thought in a controlled vocabulary."@en .
+
+skos:ConceptScheme a owl:Class ;
+    rdfs:label "SKOS Concept Scheme"@en ;
+    rdfs:comment "SKOS: A set of concepts, optionally including statements about semantic relationships between those concepts."@en .
+
+
+#################################################################
+# Reused W3C Standard Object & Datatype Properties
+# (Every property explicitly declares rdfs:domain and rdfs:range)
+#################################################################
+
+sosa:hasFeatureOfInterest a owl:ObjectProperty ;
+    rdfs:label "has feature of interest"@en ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:FeatureOfInterest .
+
+sosa:observedProperty a owl:ObjectProperty ;
+    rdfs:label "observed property"@en ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:ObservableProperty .
+
+ssn:hasProperty a owl:ObjectProperty ;
+    rdfs:label "has property"@en ;
+    rdfs:domain sosa:FeatureOfInterest ;
+    rdfs:range ssn:Property .
+
+sosa:hasSimpleResult a owl:DatatypeProperty ;
+    rdfs:label "has simple result"@en ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range rdfs:Literal .
+
+prov:wasAttributedTo a owl:ObjectProperty ;
+    rdfs:label "was attributed to"@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range prov:Agent .
+
+prov:wasGeneratedBy a owl:ObjectProperty ;
+    rdfs:label "was generated by"@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range prov:Activity .
+
+prov:wasDerivedFrom a owl:ObjectProperty ;
+    rdfs:label "was derived from"@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range prov:Entity .
+
+prov:wasAssociatedWith a owl:ObjectProperty ;
+    rdfs:label "was associated with"@en ;
+    rdfs:domain prov:Activity ;
+    rdfs:range prov:Agent .
+
+skos:inScheme a owl:ObjectProperty ;
+    rdfs:label "in scheme"@en ;
+    rdfs:domain skos:Concept ;
+    rdfs:range skos:ConceptScheme .
+
+
+#################################################################
+# Domain Classes — Core Entities
+#################################################################
+
+rice:ExperimentSite a owl:Class ;
+    rdfs:subClassOf sosa:FeatureOfInterest ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasLatitude ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasLongitude ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:decimal ] ;
+    rdfs:label "Experiment Site"@en ;
+    rdfs:comment "A geographic field site where rice experiments and daily meteorological observations take place. Site 1 (35.753, 126.868) covers 2022–2023; Site 2 (35.798, 126.846) covers 2024."@en .
+
+rice:GrowingSeason a owl:Class ;
+    rdfs:subClassOf prov:Entity ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasYear ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:integer ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:atSite ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:ExperimentSite ] ;
+    rdfs:label "Growing Season"@en ;
+    rdfs:comment "A specific site-year cultivation season (e.g., Gimje Site 1 in 2022, Site 1 in 2023, Site 2 in 2024) that groups shared daily weather records and field experiments."@en .
+
+rice:Researcher a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "Researcher"@en ;
+    rdfs:comment "A person responsible for directing or authoring a rice-field study (e.g., Lee_Hyoung_seok)."@en .
+
+rice:ResearchStudy a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Research Study"@en ;
+    rdfs:comment "A published research report or study reference documented in the 'reference' sheet of input_fields_meta.xlsx."@en .
+
+rice:FieldExperiment a owl:Class ;
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:inGrowingSeason ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:GrowingSeason ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:directedBy ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:Researcher ] ;
+    rdfs:label "Field Experiment"@en ;
+    rdfs:comment "A structured field trial conducted in a specific growing season (e.g., 2022 Exp 01, 2023 Exp 01, 2024 Exp 01, 2024 Exp 02)."@en .
+
+rice:FieldPlot a owl:Class ;
+    rdfs:subClassOf sosa:FeatureOfInterest ,
+        prov:Entity ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasFieldId ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasRiceVariety ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:RiceVariety ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasWaterManagement ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:WaterManagementRegime ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasSoilTexture ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:SoilTexture ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:locatedAtSite ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:ExperimentSite ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:belongsToExperiment ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:FieldExperiment ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:inGrowingSeason ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:GrowingSeason ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:reportedInStudy ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:ResearchStudy ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasReplicateNumber ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:integer ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasPlantingDate ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:dateTime ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasHarvestingDate ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:dateTime ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasGrainYield ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasSeasonalCH4 ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:decimal ] ;
+    rdfs:label "Field Plot"@en ;
+    rdfs:comment "An individual experimental rice-field plot identified by field_id (60 plots total across 2022–2024). Each plot has exactly one rice variety, water management label, soil texture, site, growing season, planting/harvesting dates, seasonal CH4 total, and grain yield."@en .
+
+rice:DailyWeatherRecord a owl:Class ;
+    rdfs:subClassOf sosa:Observation ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:inGrowingSeason ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:GrowingSeason ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:observedAtSite ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:ExperimentSite ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasDAT ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:integer ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasAverageTemperature ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasRainfall ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:decimal ] ;
+    rdfs:label "Daily Weather Record"@en ;
+    rdfs:comment "A daily meteorological observation recorded once per site/growing season and shared by all plots in that year (418 unique site-year days: 139 in 2022, 137 in 2023, 142 in 2024)."@en .
+
+rice:FieldDayRecord a owl:Class ;
+    rdfs:subClassOf prov:Entity ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:forPlot ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:FieldPlot ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasDAT ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:integer ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasDailyWeather ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:DailyWeatherRecord ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasWaterCourseState ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:WaterCourseState ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasFieldDayFluxObservation ;
+          owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:MethaneFluxObservation ] ;
+    rdfs:label "Field Day Record"@en ;
+    rdfs:comment "A daily status record for one plot on a specific Day After Transplanting (DAT), linking the plot to its daily water course state, shared daily weather record, and at most one MethaneFluxObservation (omitted on non-sampling days where ch4_flux is blank)."@en .
+
+rice:MethaneFluxObservation a owl:Class ;
+    rdfs:subClassOf sosa:Observation ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:observedPlot ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:FieldPlot ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:recordedOnFieldDay ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rice:FieldDayRecord ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasDAT ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:integer ] ,
+        [ a owl:Restriction ;
+          owl:onProperty rice:hasMethaneFlux ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ;
+          owl:onProperty sosa:observedProperty ;
+          owl:hasValue rice:Prop_MethaneFlux ] ;
+    rdfs:label "Methane Flux Observation"@en ;
+    rdfs:comment "A SOSA observation representing an actual measured CH4 flux value on a sampling day (1,422 observations across 60 plots). Non-sampling days where ch4_flux is blank do NOT generate a MethaneFluxObservation."@en .
+
+
+#################################################################
+# Domain Classes — Controlled Vocabularies (SKOS Concepts)
+#################################################################
+
+rice:RiceVariety a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Rice Variety"@en ;
+    rdfs:comment "A rice cultivar planted in an experimental field plot."@en .
+
+rice:WaterManagementRegime a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Water Management Regime"@en ;
+    rdfs:comment "A seasonal water management treatment assigned to a field plot in input_fields_meta.xlsx."@en .
+
+rice:ContinuousFloodingRegime a owl:Class ;
+    rdfs:subClassOf rice:WaterManagementRegime ;
+    rdfs:label "Continuous Flooding Regime"@en ;
+    rdfs:comment "Water management treatment maintaining continuous flooding (cf) until pre-harvest drainage."@en .
+
+rice:MidSeasonDrainageOnlyRegime a owl:Class ;
+    rdfs:subClassOf rice:WaterManagementRegime ;
+    rdfs:label "Mid-Season Drainage Only Regime"@en ;
+    rdfs:comment "Water management treatment applying mid-season drainage (14, 21, or 28 days) without subsequent alternate wetting and drying (AWD)."@en .
+
+rice:MidSeasonDrainageWithAWDRegime a owl:Class ;
+    rdfs:subClassOf rice:WaterManagementRegime ;
+    rdfs:label "Mid-Season Drainage with AWD Regime"@en ;
+    rdfs:comment "Water management treatment combining mid-season drainage with alternate wetting and drying (+awd)."@en .
+
+rice:WaterCourseState a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Water Course State"@en ;
+    rdfs:comment "The daily water state recorded in CSV course_type: flooding, drainage, or awd."@en .
+
+rice:SoilTexture a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Soil Texture"@en ;
+    rdfs:comment "The soil texture class of a field plot (e.g., silty_clay_loam)."@en .
+
+
+#################################################################
+# Domain Classes — Data Quality Flags
+#################################################################
+
+rice:DataQualityFlag a owl:Class ;
+    rdfs:label "Data Quality Flag"@en ;
+    rdfs:comment "An explicit, non-destructive annotation documenting a known anomaly or verification issue in the source dataset without modifying raw measurements."@en .
+
+rice:WaterLabelMismatchFlag a owl:Class ;
+    rdfs:subClassOf rice:DataQualityFlag ;
+    rdfs:label "Water Label Mismatch Flag"@en ;
+    rdfs:comment "Flag attached to a FieldPlot whose Excel water_management label disagrees with its CSV daily course_type schedule (specifically 6 plots in 2024: GJ2024010121–23 and GJ2024010151–53)."@en .
+
+rice:NegativeFluxFlag a owl:Class ;
+    rdfs:subClassOf rice:DataQualityFlag ;
+    rdfs:label "Negative Flux Flag"@en ;
+    rdfs:comment "Flag documenting a measured ch4_flux value below zero (31 observations across the dataset; preserved rather than clamped)."@en .
+
+
+#################################################################
+# Defined (Equivalent) Classes for DL Reasoner Classification
+#################################################################
+
+rice:HotDay a owl:Class ;
+    rdfs:subClassOf rice:DailyWeatherRecord ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            rice:DailyWeatherRecord
+            [ a owl:Restriction ;
+              owl:onProperty rice:hasAverageTemperature ;
+              owl:someValuesFrom [
+                  a rdfs:Datatype ;
+                  owl:onDatatype xsd:decimal ;
+                  owl:withRestrictions (
+                      [ xsd:minInclusive "28.0"^^xsd:decimal ]
+                  )
+              ]
+            ]
+        )
+    ] ;
+    rdfs:label "Hot Day"@en ;
+    rdfs:comment "Defined class: any DailyWeatherRecord with average daily temperature >= 28.0. Inferred automatically by an OWL 2 DL reasoner (e.g., HermiT)."@en .
+
+rice:HeavyRainDay a owl:Class ;
+    rdfs:subClassOf rice:DailyWeatherRecord ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            rice:DailyWeatherRecord
+            [ a owl:Restriction ;
+              owl:onProperty rice:hasRainfall ;
+              owl:someValuesFrom [
+                  a rdfs:Datatype ;
+                  owl:onDatatype xsd:decimal ;
+                  owl:withRestrictions (
+                      [ xsd:minInclusive "50.0"^^xsd:decimal ]
+                  )
+              ]
+            ]
+        )
+    ] ;
+    rdfs:label "Heavy Rain Day"@en ;
+    rdfs:comment "Defined class: any DailyWeatherRecord with daily rainfall >= 50.0. Inferred automatically by an OWL 2 DL reasoner (e.g., HermiT). Intentionally NOT disjoint with HotDay because a single day can be both hot and rainy."@en .
+
+rice:NegativeFluxObservation a owl:Class ;
+    rdfs:subClassOf rice:MethaneFluxObservation ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            rice:MethaneFluxObservation
+            [ a owl:Restriction ;
+              owl:onProperty rice:hasMethaneFlux ;
+              owl:someValuesFrom [
+                  a rdfs:Datatype ;
+                  owl:onDatatype xsd:decimal ;
+                  owl:withRestrictions (
+                      [ xsd:maxExclusive "0.0"^^xsd:decimal ]
+                  )
+              ]
+            ]
+        )
+    ] ;
+    rdfs:label "Negative Flux Observation"@en ;
+    rdfs:comment "Defined class: any MethaneFluxObservation with a measured CH4 flux value strictly less than 0.0. Inferred automatically by an OWL 2 DL reasoner (e.g., HermiT)."@en .
+
+rice:MeasuredFieldDay a owl:Class ;
+    rdfs:subClassOf rice:FieldDayRecord ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            rice:FieldDayRecord
+            [ a owl:Restriction ;
+              owl:onProperty rice:hasFieldDayFluxObservation ;
+              owl:someValuesFrom rice:MethaneFluxObservation
+            ]
+        )
+    ] ;
+    rdfs:label "Measured Field Day"@en ;
+    rdfs:comment "Defined class: any FieldDayRecord that has an associated MethaneFluxObservation (distinguishing sampling days from non-sampling days where ch4_flux is blank)."@en .
+
+rice:AWDFieldDay a owl:Class ;
+    rdfs:subClassOf rice:FieldDayRecord ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            rice:FieldDayRecord
+            [ a owl:Restriction ;
+              owl:onProperty rice:hasWaterCourseState ;
+              owl:hasValue rice:CourseState_AWD
+            ]
+        )
+    ] ;
+    rdfs:label "AWD Field Day"@en ;
+    rdfs:comment "Defined class: any FieldDayRecord whose daily water course state is 'awd'."@en .
+
+rice:AWDManagedPlot a owl:Class ;
+    rdfs:subClassOf rice:FieldPlot ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            rice:FieldPlot
+            [ a owl:Restriction ;
+              owl:onProperty rice:hasWaterManagement ;
+              owl:someValuesFrom rice:MidSeasonDrainageWithAWDRegime
+            ]
+        )
+    ] ;
+    rdfs:label "AWD-Managed Plot"@en ;
+    rdfs:comment "Defined class: any FieldPlot assigned an Excel water_management regime that includes alternate wetting and drying (+awd)."@en .
+
+rice:WaterLabelMismatchPlot a owl:Class ;
+    rdfs:subClassOf rice:FieldPlot ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            rice:FieldPlot
+            [ a owl:Restriction ;
+              owl:onProperty rice:hasDataQualityFlag ;
+              owl:someValuesFrom rice:WaterLabelMismatchFlag
+            ]
+        )
+    ] ;
+    rdfs:label "Water Label Mismatch Plot"@en ;
+    rdfs:comment "Defined class: any FieldPlot carrying a WaterLabelMismatchFlag indicating disagreement between its Excel water_management label and CSV daily course_type schedule."@en .
+
+
+#################################################################
+# Disjointness Axioms
+#################################################################
+
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        rice:ExperimentSite
+        rice:GrowingSeason
+        rice:Researcher
+        rice:ResearchStudy
+        rice:FieldExperiment
+        rice:FieldPlot
+        rice:DailyWeatherRecord
+        rice:FieldDayRecord
+        rice:MethaneFluxObservation
+        rice:DataQualityFlag
+        skos:Concept
+        skos:ConceptScheme
+        sosa:ObservableProperty
+    ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        rice:RiceVariety
+        rice:WaterManagementRegime
+        rice:WaterCourseState
+        rice:SoilTexture
+    ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        rice:ContinuousFloodingRegime
+        rice:MidSeasonDrainageOnlyRegime
+        rice:MidSeasonDrainageWithAWDRegime
+    ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        rice:WaterLabelMismatchFlag
+        rice:NegativeFluxFlag
+    ) .
+
+
+#################################################################
+# Domain Object Properties (All with Explicit Domain and Range)
+#################################################################
+
+rice:atSite a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "at site"@en ;
+    rdfs:domain rice:GrowingSeason ;
+    rdfs:range rice:ExperimentSite ;
+    rdfs:comment "Links a GrowingSeason (site-year) to the ExperimentSite where it took place."@en .
+
+rice:locatedAtSite a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "located at site"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:ExperimentSite ;
+    rdfs:comment "Links a FieldPlot to its geographic ExperimentSite."@en .
+
+rice:inGrowingSeason a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "in growing season"@en ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( rice:FieldPlot rice:FieldExperiment rice:DailyWeatherRecord )
+    ] ;
+    rdfs:range rice:GrowingSeason ;
+    rdfs:comment "Links a plot, experiment, or daily weather record to its site-year GrowingSeason."@en .
+
+rice:directedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasAssociatedWith ;
+    rdfs:label "directed by"@en ;
+    rdfs:domain rice:FieldExperiment ;
+    rdfs:range rice:Researcher ;
+    rdfs:comment "Links a FieldExperiment to its lead director (PROV Agent)."@en .
+
+rice:belongsToExperiment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasGeneratedBy ;
+    owl:inverseOf rice:includesPlot ;
+    rdfs:label "belongs to experiment"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:FieldExperiment ;
+    rdfs:comment "Links a FieldPlot to the FieldExperiment (PROV Activity) in which it was cultivated."@en .
+
+rice:includesPlot a owl:ObjectProperty ;
+    owl:inverseOf rice:belongsToExperiment ;
+    rdfs:label "includes plot"@en ;
+    rdfs:domain rice:FieldExperiment ;
+    rdfs:range rice:FieldPlot ;
+    rdfs:comment "Links a FieldExperiment to one of its experimental FieldPlots."@en .
+
+rice:reportedInStudy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:label "reported in study"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:ResearchStudy ;
+    rdfs:comment "Links a FieldPlot record to the ResearchStudy citation from which its metadata originated."@en .
+
+rice:hasRiceVariety a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has rice variety"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:RiceVariety ;
+    rdfs:comment "Links a FieldPlot to its planted RiceVariety concept."@en .
+
+rice:hasWaterManagement a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has water management"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:WaterManagementRegime ;
+    rdfs:comment "Links a FieldPlot to its seasonal WaterManagementRegime label from input_fields_meta.xlsx."@en .
+
+rice:hasSoilTexture a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has soil texture"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:SoilTexture ;
+    rdfs:comment "Links a FieldPlot to its SoilTexture concept."@en .
+
+rice:observedAtSite a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf sosa:hasFeatureOfInterest ;
+    rdfs:label "observed at site"@en ;
+    rdfs:domain rice:DailyWeatherRecord ;
+    rdfs:range rice:ExperimentSite ;
+    rdfs:comment "Links a DailyWeatherRecord to the ExperimentSite where daily temperature and rainfall were measured."@en .
+
+rice:forPlot a owl:ObjectProperty , owl:FunctionalProperty ;
+    owl:inverseOf rice:hasFieldDayRecord ;
+    rdfs:label "for plot"@en ;
+    rdfs:domain rice:FieldDayRecord ;
+    rdfs:range rice:FieldPlot ;
+    rdfs:comment "Links a FieldDayRecord to the FieldPlot it describes."@en .
+
+rice:hasFieldDayRecord a owl:ObjectProperty ;
+    owl:inverseOf rice:forPlot ;
+    rdfs:label "has field day record"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:FieldDayRecord ;
+    rdfs:comment "Links a FieldPlot to each of its daily FieldDayRecords."@en .
+
+rice:hasDailyWeather a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has daily weather"@en ;
+    rdfs:domain rice:FieldDayRecord ;
+    rdfs:range rice:DailyWeatherRecord ;
+    rdfs:comment "Links a plot's FieldDayRecord to the shared site-year DailyWeatherRecord for the same DAT."@en .
+
+rice:hasWaterCourseState a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has water course state"@en ;
+    rdfs:domain rice:FieldDayRecord ;
+    rdfs:range rice:WaterCourseState ;
+    rdfs:comment "Links a FieldDayRecord to its daily water state from CSV course_type (flooding, drainage, or awd)."@en .
+
+rice:hasFieldDayFluxObservation a owl:ObjectProperty , owl:FunctionalProperty ;
+    owl:inverseOf rice:recordedOnFieldDay ;
+    rdfs:label "has field day flux observation"@en ;
+    rdfs:domain rice:FieldDayRecord ;
+    rdfs:range rice:MethaneFluxObservation ;
+    rdfs:comment "Links a FieldDayRecord to its MethaneFluxObservation when CH4 flux was measured on that day (absent on non-sampling days)."@en .
+
+rice:recordedOnFieldDay a owl:ObjectProperty , owl:FunctionalProperty ;
+    owl:inverseOf rice:hasFieldDayFluxObservation ;
+    rdfs:label "recorded on field day"@en ;
+    rdfs:domain rice:MethaneFluxObservation ;
+    rdfs:range rice:FieldDayRecord ;
+    rdfs:comment "Links a MethaneFluxObservation back to its corresponding FieldDayRecord."@en .
+
+rice:observedPlot a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf sosa:hasFeatureOfInterest ;
+    owl:inverseOf rice:hasFluxObservation ;
+    rdfs:label "observed plot"@en ;
+    rdfs:domain rice:MethaneFluxObservation ;
+    rdfs:range rice:FieldPlot ;
+    rdfs:comment "Links a MethaneFluxObservation to the FieldPlot where gas flux was sampled."@en .
+
+rice:hasFluxObservation a owl:ObjectProperty ;
+    owl:inverseOf rice:observedPlot ;
+    rdfs:label "has flux observation"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range rice:MethaneFluxObservation ;
+    rdfs:comment "Links a FieldPlot to all MethaneFluxObservations measured on that plot."@en .
+
+rice:hasDataQualityFlag a owl:ObjectProperty ;
+    rdfs:label "has data quality flag"@en ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( rice:FieldPlot rice:MethaneFluxObservation )
+    ] ;
+    rdfs:range rice:DataQualityFlag ;
+    rdfs:comment "Links a FieldPlot or MethaneFluxObservation to an explicit DataQualityFlag documenting a verified data quirk."@en .
+
+
+#################################################################
+# Domain Datatype Properties (All with Explicit Domain and Range)
+# NOTE: Numeric measurement properties remain plain xsd:decimal;
+# confirmed units from DOI 10.5281/zenodo.17111992 are documented
+# in skos:definition / rdfs:comment.
+#################################################################
+
+rice:hasFieldId a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has field ID"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Unique plot identifier matching the field_id column and CSV filename stem (e.g., GJ2022010111)."@en .
+
+rice:hasExperimentCode a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has experiment code"@en ;
+    rdfs:domain rice:FieldExperiment ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Two-digit experiment code extracted from field_id positions 9–10 (e.g., '01' or '02')."@en .
+
+rice:hasTreatmentCode a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has treatment code"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Treatment group digit extracted from field_id position 11."@en .
+
+rice:hasReplicateNumber a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has replicate number"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Replicate plot number (1, 2, or 3) extracted from field_id position 12."@en .
+
+rice:hasYear a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has year"@en ;
+    rdfs:domain rice:GrowingSeason ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Four-digit calendar year of the growing season (2022, 2023, or 2024). Typed as xsd:integer for full OWL 2 DL / HermiT compatibility."@en .
+
+rice:hasLatitude a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has latitude"@en ;
+    rdfs:domain rice:ExperimentSite ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Latitude coordinate from the LAT column of input_fields_meta.xlsx. Unit: assumed WGS84 decimal degrees (not stated in source)."@en ;
+    rdfs:comment "Latitude coordinate from the LAT column of input_fields_meta.xlsx; assumed WGS84 decimal degrees (not stated in source)."@en .
+
+rice:hasLongitude a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has longitude"@en ;
+    rdfs:domain rice:ExperimentSite ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Longitude coordinate from the LON column of input_fields_meta.xlsx. Unit: assumed WGS84 decimal degrees (not stated in source)."@en ;
+    rdfs:comment "Longitude coordinate from the LON column of input_fields_meta.xlsx; assumed WGS84 decimal degrees (not stated in source)."@en .
+
+rice:hasPlantingDate a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has planting date"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range xsd:dateTime ;
+    rdfs:comment "Transplanting/planting date from planting_date. Typed as xsd:dateTime (00:00:00) because xsd:date is outside the standard OWL 2 DL datatype map supported by HermiT."@en .
+
+rice:hasHarvestingDate a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has harvesting date"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range xsd:dateTime ;
+    rdfs:comment "Harvesting date from harvesting_date. Typed as xsd:dateTime (00:00:00) for strict OWL 2 DL / HermiT compatibility."@en .
+
+rice:hasDAT a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has days after transplanting (DAT)"@en ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( rice:DailyWeatherRecord rice:FieldDayRecord rice:MethaneFluxObservation )
+    ] ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Day index counting Days After Transplanting (1..N) from the CSV DAT column."@en .
+
+rice:hasAverageTemperature a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf sosa:hasSimpleResult ;
+    rdfs:label "has average temperature"@en ;
+    rdfs:domain rice:DailyWeatherRecord ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Daily mean air temperature from CSV column tavg. Unit: degrees Celsius (mean air temperature), confirmed from Zenodo DOI 10.5281/zenodo.17111992."@en ;
+    rdfs:comment "Daily mean air temperature in degrees Celsius (mean air temperature), from CSV column tavg."@en .
+
+rice:hasRainfall a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf sosa:hasSimpleResult ;
+    rdfs:label "has rainfall"@en ;
+    rdfs:domain rice:DailyWeatherRecord ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Daily precipitation from CSV column rain_mm. Unit: mm per day, confirmed from Zenodo DOI 10.5281/zenodo.17111992."@en ;
+    rdfs:comment "Daily rainfall in mm per day, from CSV column rain_mm."@en .
+
+rice:hasMethaneFlux a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf sosa:hasSimpleResult ;
+    rdfs:label "has methane flux"@en ;
+    rdfs:domain rice:MethaneFluxObservation ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Measured daily CH4 flux (static chamber method) from CSV column ch4_flux (only populated when measured; blank cells are not converted to 0). Unit: g CH4 m^-2 day^-1. Unit from the Zenodo dataset description, DOI 10.5281/zenodo.17111992."@en ;
+    rdfs:comment "Measured daily CH4 flux in g CH4 m^-2 day^-1 (static chambers). Unit from the Zenodo dataset description, DOI 10.5281/zenodo.17111992."@en ;
+    skos:editorialNote "Units are taken from the Zenodo description (DOI 10.5281/zenodo.17111992). A numerical check over all 60 plots (trapezoid integral of ch4_flux vs seasonal_ch4, median ratio 1.006) shows the two values on the same scale, which is inconsistent with the stated g m^-2 vs kg ha^-1 units (factor 10). Not corrected here; the dataset creator should confirm."@en .
+
+rice:hasSeasonalCH4 a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has seasonal CH4"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Seasonal cumulative methane emission from Excel column seasonal_ch4. Unit: kg CH4 ha^-1 season^-1, confirmed from Zenodo DOI 10.5281/zenodo.17111992."@en ;
+    rdfs:comment "Seasonal methane emission in kg CH4 ha^-1 season^-1, from Excel column seasonal_ch4."@en ;
+    skos:editorialNote "Units are taken from the Zenodo description (DOI 10.5281/zenodo.17111992). A numerical check over all 60 plots (trapezoid integral of ch4_flux vs seasonal_ch4, median ratio 1.006) shows the two values on the same scale, which is inconsistent with the stated g m^-2 vs kg ha^-1 units (factor 10). Not corrected here; the dataset creator should confirm."@en .
+
+rice:hasGrainYield a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has grain yield"@en ;
+    rdfs:domain rice:FieldPlot ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Harvested rice grain yield from Excel column grain_yield. Unit: g m^-2, confirmed from Zenodo DOI 10.5281/zenodo.17111992."@en ;
+    rdfs:comment "Harvested rice grain yield in g m^-2, from Excel column grain_yield."@en .
+
+rice:hasFlagNote a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has flag note"@en ;
+    rdfs:domain rice:DataQualityFlag ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Human-readable explanation describing the specific anomaly captured by a DataQualityFlag."@en .
+
+
+#################################################################
+# Named Individuals — Observable Properties (SOSA)
+#################################################################
+
+rice:Prop_AverageTemperature a owl:NamedIndividual , sosa:ObservableProperty ;
+    rdfs:label "Daily Average Temperature"@en ;
+    skos:definition "Daily mean air temperature in degrees Celsius (mean air temperature), DOI 10.5281/zenodo.17111992."@en .
+
+rice:Prop_DailyRainfall a owl:NamedIndividual , sosa:ObservableProperty ;
+    rdfs:label "Daily Rainfall"@en ;
+    skos:definition "Daily rainfall in mm per day, DOI 10.5281/zenodo.17111992."@en .
+
+rice:Prop_MethaneFlux a owl:NamedIndividual , sosa:ObservableProperty ;
+    rdfs:label "Daily Methane (CH4) Flux"@en ;
+    skos:definition "Daily methane flux measured via static chambers in g CH4 m^-2 day^-1. Unit from the Zenodo dataset description, DOI 10.5281/zenodo.17111992."@en .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers (
+        rice:Prop_AverageTemperature
+        rice:Prop_DailyRainfall
+        rice:Prop_MethaneFlux
+    ) .
+
+
+#################################################################
+# Named Individuals — SKOS Concept Schemes & Controlled Concepts
+#################################################################
+
+rice:RiceVarietyScheme a owl:NamedIndividual , skos:ConceptScheme ;
+    skos:prefLabel "Gimje Rice Variety Scheme"@en .
+
+rice:Variety_Dongjinchal a owl:NamedIndividual , rice:RiceVariety ;
+    skos:inScheme rice:RiceVarietyScheme ;
+    skos:prefLabel "Dongjinchal"@en ;
+    skos:notation "dongjinchal" .
+
+rice:Variety_Chamdongjin a owl:NamedIndividual , rice:RiceVariety ;
+    skos:inScheme rice:RiceVarietyScheme ;
+    skos:prefLabel "Chamdongjin"@en ;
+    skos:notation "chamdongjin" .
+
+rice:Variety_Sindongjin a owl:NamedIndividual , rice:RiceVariety ;
+    skos:inScheme rice:RiceVarietyScheme ;
+    skos:prefLabel "Sindongjin"@en ;
+    skos:notation "sindongjin" .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers (
+        rice:Variety_Dongjinchal
+        rice:Variety_Chamdongjin
+        rice:Variety_Sindongjin
+    ) .
+
+rice:WaterManagementScheme a owl:NamedIndividual , skos:ConceptScheme ;
+    skos:prefLabel "Rice Paddy Water Management Regime Scheme"@en .
+
+rice:WM_CF a owl:NamedIndividual , rice:ContinuousFloodingRegime ;
+    skos:inScheme rice:WaterManagementScheme ;
+    skos:prefLabel "Continuous Flooding (CF)"@en ;
+    skos:notation "cf" .
+
+rice:WM_MD14 a owl:NamedIndividual , rice:MidSeasonDrainageOnlyRegime ;
+    skos:inScheme rice:WaterManagementScheme ;
+    skos:prefLabel "Mid-Season Drainage 14 Days"@en ;
+    skos:notation "md_14days" .
+
+rice:WM_MD21 a owl:NamedIndividual , rice:MidSeasonDrainageOnlyRegime ;
+    skos:inScheme rice:WaterManagementScheme ;
+    skos:prefLabel "Mid-Season Drainage 21 Days"@en ;
+    skos:notation "md_21days" .
+
+rice:WM_MD28 a owl:NamedIndividual , rice:MidSeasonDrainageOnlyRegime ;
+    skos:inScheme rice:WaterManagementScheme ;
+    skos:prefLabel "Mid-Season Drainage 28 Days"@en ;
+    skos:notation "md_28days" .
+
+rice:WM_MD14_AWD a owl:NamedIndividual , rice:MidSeasonDrainageWithAWDRegime ;
+    skos:inScheme rice:WaterManagementScheme ;
+    skos:prefLabel "Mid-Season Drainage 14 Days + AWD"@en ;
+    skos:notation "md_14days+awd" .
+
+rice:WM_MD21_AWD a owl:NamedIndividual , rice:MidSeasonDrainageWithAWDRegime ;
+    skos:inScheme rice:WaterManagementScheme ;
+    skos:prefLabel "Mid-Season Drainage 21 Days + AWD"@en ;
+    skos:notation "md_21days+awd" .
+
+rice:WM_MD28_AWD a owl:NamedIndividual , rice:MidSeasonDrainageWithAWDRegime ;
+    skos:inScheme rice:WaterManagementScheme ;
+    skos:prefLabel "Mid-Season Drainage 28 Days + AWD"@en ;
+    skos:notation "md_28days+awd" .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers (
+        rice:WM_CF
+        rice:WM_MD14
+        rice:WM_MD21
+        rice:WM_MD28
+        rice:WM_MD14_AWD
+        rice:WM_MD21_AWD
+        rice:WM_MD28_AWD
+    ) .
+
+rice:WaterCourseStateScheme a owl:NamedIndividual , skos:ConceptScheme ;
+    skos:prefLabel "Daily Paddy Water Course State Scheme"@en .
+
+rice:CourseState_Flooding a owl:NamedIndividual , rice:WaterCourseState ;
+    skos:inScheme rice:WaterCourseStateScheme ;
+    skos:prefLabel "Flooding"@en ;
+    skos:notation "flooding" .
+
+rice:CourseState_Drainage a owl:NamedIndividual , rice:WaterCourseState ;
+    skos:inScheme rice:WaterCourseStateScheme ;
+    skos:prefLabel "Drainage"@en ;
+    skos:notation "drainage" .
+
+rice:CourseState_AWD a owl:NamedIndividual , rice:WaterCourseState ;
+    skos:inScheme rice:WaterCourseStateScheme ;
+    skos:prefLabel "Alternate Wetting and Drying (AWD)"@en ;
+    skos:notation "awd" .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers (
+        rice:CourseState_Flooding
+        rice:CourseState_Drainage
+        rice:CourseState_AWD
+    ) .
+
+rice:SoilTextureScheme a owl:NamedIndividual , skos:ConceptScheme ;
+    skos:prefLabel "Soil Texture Scheme"@en .
+
+rice:Soil_SiltyClayLoam a owl:NamedIndividual , rice:SoilTexture ;
+    skos:inScheme rice:SoilTextureScheme ;
+    skos:prefLabel "Silty Clay Loam"@en ;
+    skos:notation "silty_clay_loam" .

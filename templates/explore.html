@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<script src="/static/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<h1>Explore by Year &amp; Water Treatment</h1>
+<p class="lead">
+    Filter the {{ stats.plots }} experimental plots by year and Excel <code>water_management</code> treatment, compare seasonal CH<sub>4</sub>
+    (<code>kg CH4 ha^-1 season^-1</code>) and grain yield (<code>g m^-2</code>), and select any plot to load its daily
+    site-year weather (<code>&deg;C</code>, <code>mm per day</code>) and measured CH<sub>4</sub> flux points
+    (<code>g CH4 m^-2 day^-1</code>) on demand.
+</p>
+
+<div class="card">
+    <form method="get" action="/explore" class="filter-bar">
+        <div class="field-group">
+            <label for="year">Year</label>
+            <select id="year" name="year">
+                <option value="all" {{ 'selected' if selected_year == 'all' else '' }}>All Years (2022&ndash;2024)</option>
+                {% for y in years %}
+                <option value="{{ y }}" {{ 'selected' if selected_year == (y|string) else '' }}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field-group">
+            <label for="water_management">Water Treatment (Excel label)</label>
+            <select id="water_management" name="water_management">
+                <option value="all" {{ 'selected' if selected_wm == 'all' else '' }}>All Water Treatments</option>
+                {% for wm in water_treatments %}
+                <option value="{{ wm }}" {{ 'selected' if selected_wm == wm else '' }}>{{ wm }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field-group">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+        </div>
+        <div class="field-group">
+            <a href="/explore" class="btn btn-outline">Reset</a>
+        </div>
+        <div style="margin-left:auto; font-size:0.88rem; color:var(--muted);">
+            Showing <strong>{{ filtered_plots|length }}</strong> of {{ stats.plots }} plots
+        </div>
+    </form>
+</div>
+
+{% if filtered_plots %}
+<div id="chartErrorBanner" class="banner banner-warn" style="display:none;" role="alert"></div>
+
+<div class="card">
+    <h3>Seasonal CH<sub>4</sub> <span class="unit-tag">(kg CH4 ha^-1 season^-1)</span> &amp; Grain Yield <span class="unit-tag">(g m^-2)</span> &mdash; Filtered Plots</h3>
+    <p class="kpi-sub" style="margin-top:0;">
+        Units from Zenodo DOI {{ provenance.doi }}. See <a href="/quality">Data Quality</a> for the factor-of-10 scale caveat between daily flux and seasonal CH<sub>4</sub>.
+    </p>
+    <div class="chart-box">
+        <canvas id="seasonalChart"></canvas>
+    </div>
+</div>
+
+<div class="card" id="daily-section">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+        <div>
+            <h2 style="margin:0;">Daily Time Series: <span id="activePlotId" class="mono">{{ selected_plot_id }}</span></h2>
+            <div id="activePlotMeta" class="kpi-sub">
+                {% if selected_plot %}
+                Year {{ selected_plot.year }} (Exp {{ selected_plot.exp_code }}) &middot;
+                Variety: <code>{{ selected_plot.variety }}</code> &middot;
+                Treatment: <code>{{ selected_plot.water_management }}</code> &middot;
+                Planting&ndash;Harvest: {{ selected_plot.planting_date }} to {{ selected_plot.harvesting_date }} &middot;
+                Measured days: {{ selected_plot.measured_days }}/{{ selected_plot.total_days }}
+                {% endif %}
+            </div>
+        </div>
+        <div class="field-group">
+            <label for="plotSelect">Select Plot for Daily Charts</label>
+            <select id="plotSelect">
+                {% for p in filtered_plots %}
+                <option value="{{ p.field_id }}" {{ 'selected' if p.field_id == selected_plot_id else '' }}>
+                    {{ p.field_id }} ({{ p.year }}, {{ p.water_management }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div id="dailyErrorBanner" class="banner banner-warn" style="display:none;" role="alert"></div>
+
+    <div class="grid-2" style="margin-bottom:0;">
+        <div>
+            <h3>Daily Mean Air Temperature <span class="unit-tag">(&deg;C)</span> &amp; Rainfall <span class="unit-tag">(mm per day)</span></h3>
+            <p class="kpi-sub" style="margin-top:0;">
+                Shared site-year weather record loaded from <code>/api/plot/&lt;id&gt;/daily</code>.
+                Dark markers highlight <code>inferred (HermiT-verified)</code> HotDay (&ge; 28 &deg;C) &amp; HeavyRainDay (&ge; 50 mm per day).
+            </p>
+            <div class="chart-box">
+                <canvas id="weatherChart"></canvas>
+            </div>
+        </div>
+        <div>
+            <h3>Measured Methane Flux Points <span class="unit-tag">(g CH4 m^-2 day^-1)</span></h3>
+            <p class="kpi-sub" style="margin-top:0;">
+                Points plotted on measured sampling days only (blank days are omitted, never zero-filled).
+                Color indicates CSV daily <code>course_type</code>; red triangles mark <code>inferred (HermiT-verified)</code> negative flux.
+            </p>
+            <div class="chart-box">
+                <canvas id="fluxChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2>Filtered Plots ({{ filtered_plots|length }})</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Field ID</th>
+                <th>Year</th>
+                <th>Exp</th>
+                <th>Variety</th>
+                <th>Water Treatment</th>
+                <th class="num">Seasonal CH<sub>4</sub> <span class="unit-tag">(kg CH4 ha^-1 season^-1)</span></th>
+                <th class="num">Grain Yield <span class="unit-tag">(g m^-2)</span></th>
+                <th class="num">Measured / Total Days</th>
+                <th>Inferred Flags</th>
+                <th>Daily Chart</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in filtered_plots %}
+            <tr id="row-{{ p.field_id }}" class="{{ 'selected-row' if p.field_id == selected_plot_id else '' }}">
+                <td class="mono"><strong>{{ p.field_id }}</strong></td>
+                <td>{{ p.year }}</td>
+                <td class="mono">{{ p.exp_code }}</td>
+                <td class="mono">{{ p.variety }}</td>
+                <td class="mono">{{ p.water_management }}</td>
+                <td class="num">{{ "%.3f"|format(p.seasonal_ch4) }}</td>
+                <td class="num">{{ "%.1f"|format(p.grain_yield) }}</td>
+                <td class="num">{{ p.measured_days }} / {{ p.total_days }}</td>
+                <td>
+                    {% if p.is_mismatch %}
+                    <span class="badge badge-warn">WaterLabelMismatchPlot (inferred)</span>
+                    {% endif %}
+                    {% if p.is_awd_plot %}
+                    <span class="badge badge-owlrl">AWDManagedPlot (inferred)</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="loadPlotDaily('{{ p.field_id }}')">View Daily</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+const FILTERED_PLOTS = {{ filtered_plots | tojson }};
+const INITIAL_PLOT_ID = {{ selected_plot_id | tojson }};
+
+let seasonalChartInstance = null;
+let weatherChartInstance = null;
+let fluxChartInstance = null;
+
+function showChartError(bannerId, message) {
+    const el = document.getElementById(bannerId);
+    if (!el) return;
+    el.textContent = message;
+    el.style.display = 'block';
+}
+
+function clearChartError(bannerId) {
+    const el = document.getElementById(bannerId);
+    if (!el) return;
+    el.textContent = '';
+    el.style.display = 'none';
+}
+
+function renderSeasonalChart() {
+    clearChartError('chartErrorBanner');
+    if (typeof Chart === 'undefined') {
+        showChartError('chartErrorBanner', 'Chart error: local Chart.js library (/static/chart.umd.min.js) failed to load.');
+        return;
+    }
+    try {
+        const ctx = document.getElementById('seasonalChart');
+        if (!ctx) return;
+        if (seasonalChartInstance) seasonalChartInstance.destroy();
+        seasonalChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: FILTERED_PLOTS.map(p => p.field_id),
+                datasets: [
+                    {
+                        label: 'Seasonal CH4 (kg CH4 ha^-1 season^-1)',
+                        data: FILTERED_PLOTS.map(p => p.seasonal_ch4),
+                        backgroundColor: 'rgba(31, 111, 80, 0.78)',
+                        yAxisID: 'y',
+                    },
+                    {
+                        label: 'Grain Yield (g m^-2)',
+                        data: FILTERED_PLOTS.map(p => p.grain_yield),
+                        type: 'line',
+                        borderColor: '#d97706',
+                        backgroundColor: '#d97706',
+                        tension: 0.2,
+                        pointRadius: 3,
+                        yAxisID: 'y1',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: { title: { display: true, text: 'Field Plot (field_id)' }, ticks: { maxRotation: 60, autoSkip: true } },
+                    y: { type: 'linear', position: 'left', title: { display: true, text: 'Seasonal CH4 (kg CH4 ha^-1 season^-1)' }, beginAtZero: true },
+                    y1: { type: 'linear', position: 'right', title: { display: true, text: 'Grain Yield (g m^-2)' }, grid: { drawOnChartArea: false }, beginAtZero: true }
+                }
+            }
+        });
+    } catch (err) {
+        showChartError('chartErrorBanner', 'Failed to render seasonal chart: ' + err.message);
+    }
+}
+
+function renderDailyCharts(payload) {
+    clearChartError('dailyErrorBanner');
+    if (typeof Chart === 'undefined') {
+        showChartError('dailyErrorBanner', 'Chart error: local Chart.js library (/static/chart.umd.min.js) failed to load.');
+        return;
+    }
+    if (!payload || !payload.days || !payload.days.length) {
+        showChartError('dailyErrorBanner', 'Daily chart error: no daily observations returned for this plot.');
+        return;
+    }
+
+    try {
+        const p = payload.plot;
+        const days = payload.days;
+
+        document.getElementById('activePlotId').textContent = p.field_id;
+        document.getElementById('activePlotMeta').innerHTML =
+            `Year ${p.year} (Exp ${p.exp_code}) &middot; Variety: <code>${p.variety}</code> &middot; ` +
+            `Treatment: <code>${p.water_management}</code> &middot; ` +
+            `Planting&ndash;Harvest: ${p.planting_date} to ${p.harvesting_date} &middot; ` +
+            `Measured days: ${p.measured_days}/${p.total_days}`;
+
+        document.getElementById('plotSelect').value = p.field_id;
+        document.querySelectorAll('tbody tr').forEach(tr => tr.classList.remove('selected-row'));
+        const activeRow = document.getElementById('row-' + p.field_id);
+        if (activeRow) activeRow.classList.add('selected-row');
+
+        const dats = days.map(d => d.dat);
+        const tavg = days.map(d => d.tavg);
+        const rain = days.map(d => d.rain_mm);
+
+        if (weatherChartInstance) weatherChartInstance.destroy();
+        weatherChartInstance = new Chart(document.getElementById('weatherChart'), {
+            data: {
+                labels: dats,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Daily Rainfall (mm per day)',
+                        data: rain,
+                        backgroundColor: days.map(d => d.is_heavy_rain_day ? 'rgba(37, 99, 235, 0.85)' : 'rgba(96, 165, 250, 0.45)'),
+                        yAxisID: 'yRain',
+                    },
+                    {
+                        type: 'line',
+                        label: 'Mean Air Temperature (°C)',
+                        data: tavg,
+                        borderColor: '#dc2626',
+                        backgroundColor: days.map(d => d.is_hot_day ? '#991b1b' : '#dc2626'),
+                        pointRadius: days.map(d => d.is_hot_day ? 3.5 : 1),
+                        borderWidth: 2,
+                        tension: 0.2,
+                        yAxisID: 'yTemp',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: { title: { display: true, text: 'Days After Transplanting (DAT)' } },
+                    yTemp: { type: 'linear', position: 'left', title: { display: true, text: 'Mean Air Temperature (°C)' }, suggestedMin: 10, suggestedMax: 32 },
+                    yRain: { type: 'linear', position: 'right', title: { display: true, text: 'Rainfall (mm per day)' }, beginAtZero: true, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+
+        const floodingPts = [];
+        const drainagePts = [];
+        const awdPts = [];
+        const negPts = [];
+
+        for (const d of days) {
+            if (d.ch4_flux === null) continue;
+            const pt = { x: d.dat, y: d.ch4_flux };
+            if (d.is_negative_flux) {
+                negPts.push(pt);
+            } else if (d.course_type === 'flooding') {
+                floodingPts.push(pt);
+            } else if (d.course_type === 'drainage') {
+                drainagePts.push(pt);
+            } else {
+                awdPts.push(pt);
+            }
+        }
+
+        if (fluxChartInstance) fluxChartInstance.destroy();
+        fluxChartInstance = new Chart(document.getElementById('fluxChart'), {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    { label: 'Flooding (g CH4 m^-2 day^-1)', data: floodingPts, backgroundColor: '#1f6f50', pointRadius: 5 },
+                    { label: 'Drainage (g CH4 m^-2 day^-1)', data: drainagePts, backgroundColor: '#d97706', pointRadius: 5 },
+                    { label: 'AWD (g CH4 m^-2 day^-1)', data: awdPts, backgroundColor: '#2563eb', pointRadius: 5 },
+                    { label: 'Negative Flux [inferred (HermiT-verified)] (g CH4 m^-2 day^-1)', data: negPts, backgroundColor: '#dc2626', pointStyle: 'triangle', pointRadius: 7 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { type: 'linear', title: { display: true, text: 'Days After Transplanting (DAT)' }, min: 0, max: Math.max(...dats) + 2 },
+                    y: { title: { display: true, text: 'Measured CH4 Flux (g CH4 m^-2 day^-1)' } }
+                }
+            }
+        });
+    } catch (err) {
+        showChartError('dailyErrorBanner', 'Failed to render daily charts: ' + err.message);
+    }
+}
+
+async function loadPlotDaily(fieldId, shouldScroll = true) {
+    if (!fieldId) return;
+    clearChartError('dailyErrorBanner');
+    try {
+        const resp = await fetch(`/api/plot/${encodeURIComponent(fieldId)}/daily`);
+        if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status} while loading daily data for ${fieldId}`);
+        }
+        const payload = await resp.json();
+        renderDailyCharts(payload);
+        if (shouldScroll) {
+            document.getElementById('daily-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    } catch (err) {
+        showChartError('dailyErrorBanner', 'Failed to load daily plot data: ' + err.message);
+    }
+}
+
+document.getElementById('plotSelect').addEventListener('change', (e) => {
+    loadPlotDaily(e.target.value, false);
+});
+
+renderSeasonalChart();
+if (INITIAL_PLOT_ID) {
+    loadPlotDaily(INITIAL_PLOT_ID, false);
+}
+</script>
+{% else %}
+<div class="banner banner-warn">
+    No plots match the selected year and water treatment combination. Try resetting the filters.
+</div>
+{% endif %}
+{% endblock %}

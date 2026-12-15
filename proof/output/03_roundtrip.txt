@@ -1,0 +1,13 @@
+proof/03_roundtrip.py — RDF Round-Trip Verification (seed=42)
+Loaded triples from data.ttl: 67146
+Total FieldDayRecords in RDF:         8391 (sampled 50)
+Total MethaneFluxObservations in RDF: 1422 (sampled 30)
+
+Mismatches:
+  None (0 mismatches)
+
+Summary:
+  FieldDayRecord matches:        50 / 50
+  MethaneFluxObservation matches:30 / 30
+  Total matches:                 80 / 80
+  Total mismatches:              0

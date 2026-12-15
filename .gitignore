@@ -1,0 +1,23 @@
+# Raw Zenodo dataset (not required at runtime; download from DOI 10.5281/zenodo.17111992)
+input_fields_meta.xlsx
+ch4/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & local secrets
+.venv/
+venv/
+env/
+.env
+
+# Local temporary test files & OS clutter
+explore_test.html
+*.log
+.DS_Store
+Thumbs.db

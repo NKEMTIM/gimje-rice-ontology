@@ -1,0 +1,9 @@
+# Development, ETL, SHACL validation, OWL reasoning, evaluation, and test dependencies
+-r requirements.txt
+pandas==3.0.1
+openpyxl==3.1.5
+owlrl==7.6.2
+pyshacl==0.40.2
+pytest==9.2.0
+httpx==0.28.1
+Owlready2==0.47

@@ -1,0 +1,101 @@
+=== Phase 3 SPARQL 1.1 Query Suite Results ===
+Loaded graph (ontology + data + inferred): 94,563 triples
+
+--- CQ1: Seasonal CH4 & Grain Yield by Year and Water Management (cq1_water_management_summary.rq) — 16 rows ---
+year  water_management  plot_count  avg_seasonal_ch4  min_seasonal_ch4  max_seasonal_ch4  avg_grain_yield
+----  ----------------  ----------  ----------------  ----------------  ----------------  ---------------
+2022  cf                3           41.7012           38.0673           44.8092           806.7000       
+2022  md_14days         3           30.0677           22.6983           39.1624           664.5667       
+2022  md_14days+awd     3           57.6385           44.1402           71.1071           790.6933       
+2022  md_21days         3           46.2644           32.9729           68.0620           773.5067       
+2022  md_28days         3           29.1571           8.4250            52.3775           722.4267       
+2022  md_28days+awd     3           10.0411           6.7357            12.4752           625.1933       
+2023  cf                3           52.9699           42.7554           58.9963           810.4000       
+2023  md_14days         3           12.0161           9.0647            13.5046           664.8333       
+2023  md_14days+awd     3           23.4611           20.6885           26.6061           781.5000       
+2023  md_21days         3           22.9132           18.6391           29.3433           726.4000       
+...   ...               ...         ...               ...               ...               ...            
+2024  md_14days+awd     3           28.2691           27.3905           28.7958           712.3333       
+2024  md_21days         3           24.3405           19.3936           30.9891           717.6667       
+2024  md_21days+awd     3           10.7937           6.8725            18.4536           792.4667       
+
+--- CQ2: Year & Rice Variety Comparison (cq2_year_variety_comparison.rq) — 3 rows ---
+year  rice_variety  plot_count  avg_seasonal_ch4  avg_grain_yield  min_seasonal_ch4  max_seasonal_ch4
+----  ------------  ----------  ----------------  ---------------  ----------------  ----------------
+2022  dongjinchal   18          35.8117           730.5144         6.7357            71.1071         
+2023  chamdongjin   15          31.8216           779.6933         9.0647            59.8705         
+2024  sindongjin    27          28.2993           745.9000         6.8725            46.7709         
+
+--- CQ3: Daily Measured CH4 Flux by Water Course State (cq3_daily_flux_by_water_state.rq) — 3 rows ---
+course_type  measured_obs_count  avg_ch4_flux  min_ch4_flux  max_ch4_flux
+-----------  ------------------  ------------  ------------  ------------
+flooding     990                 0.2658        -0.0114       1.0807      
+awd          90                  0.2551        0.0144        0.7990      
+drainage     342                 0.2291        -0.1418       1.6090      
+
+--- CQ4 [INFERRED]: HotDay (tavg>=28) & HeavyRainDay (rain>=50) Summary (cq4_inferred_hot_and_heavy_rain_days.rq) — 6 rows ---
+inferred_class                year  inferred_weather_days  measured_flux_obs_on_days  avg_ch4_flux_on_days
+----------------------------  ----  ---------------------  -------------------------  --------------------
+[INFERRED] rice:HeavyRainDay  2022  4                      36                         0.4068              
+[INFERRED] rice:HeavyRainDay  2023  8                      0                          not sampled         
+[INFERRED] rice:HeavyRainDay  2024  3                      15                         0.1154              
+[INFERRED] rice:HotDay        2022  15                     72                         0.4419              
+[INFERRED] rice:HotDay        2023  13                     30                         0.3142              
+[INFERRED] rice:HotDay        2024  33                     81                         0.3447              
+
+--- CQ5 [INFERRED]: All 31 NegativeFluxObservation Instances (ch4_flux<0) (cq5_inferred_negative_flux.rq) — 31 rows ---
+field_id      year  dat  ch4_flux  course_type  water_management
+------------  ----  ---  --------  -----------  ----------------
+GJ2024010142  2024  44   -0.1418   drainage     md_14days       
+GJ2024010143  2024  44   -0.0594   drainage     md_14days       
+GJ2024010153  2024  9    -0.0114   flooding     md_14days+awd   
+GJ2024010121  2024  9    -0.0101   flooding     md_21days       
+GJ2024010151  2024  9    -0.0069   flooding     md_14days+awd   
+GJ2022010162  2022  8    -0.0063   flooding     md_28days+awd   
+GJ2024010143  2024  9    -0.0061   flooding     md_14days       
+GJ2022010162  2022  54   -0.0058   drainage     md_28days+awd   
+GJ2024010141  2024  9    -0.0057   flooding     md_14days       
+GJ2022010161  2022  54   -0.0055   drainage     md_28days+awd   
+...           ...   ...  ...       ...          ...             
+GJ2024010133  2024  9    -0.0009   flooding     cf              
+GJ2022010141  2022  5    -0.0008   flooding     md_28days       
+GJ2022010162  2022  57   -0.0001   drainage     md_28days+awd   
+
+--- CQ6 [INFERRED]: All 6 WaterLabelMismatchPlot Instances (cq6_inferred_water_label_mismatch.rq) — 6 rows ---
+field_id      year  excel_water_management  csv_flooding_days  csv_drainage_days  csv_awd_days  flag_note                                      
+------------  ----  ----------------------  -----------------  -----------------  ------------  -----------------------------------------------
+GJ2024010121  2024  md_21days               76                 36                 30            Excel water_management='md_21days' disagrees...
+GJ2024010122  2024  md_21days               76                 36                 30            Excel water_management='md_21days' disagrees...
+GJ2024010123  2024  md_21days               76                 36                 30            Excel water_management='md_21days' disagrees...
+GJ2024010151  2024  md_14days+awd           106                36                 0             Excel water_management='md_14days+awd' disag...
+GJ2024010152  2024  md_14days+awd           106                36                 0             Excel water_management='md_14days+awd' disag...
+GJ2024010153  2024  md_14days+awd           106                36                 0             Excel water_management='md_14days+awd' disag...
+
+--- CQ7 [INFERRED PROV-O]: Study Provenance, Director, Sites & Experiments (cq7_provenance_and_sites.rq) — 4 rows ---
+year  exp_code  study_label       director_label   lat      lon       plot_count
+----  --------  ----------------  ---------------  -------  --------  ----------
+2022  01        Lee et al., 2024  Lee_Hyoung_seok  35.7530  126.8680  18        
+2023  01        Kim et al., 2023  Lee_Hyoung_seok  35.7530  126.8680  15        
+2024  01        Kim et al., 2024  Lee_Hyoung_seok  35.7980  126.8460  15        
+2024  02        Kim et al., 2024  Lee_Hyoung_seok  35.7980  126.8460  12        
+
+--- CQ8 [INFERRED]: MeasuredFieldDay, AWDFieldDay & AWDManagedPlot Coverage (cq8_inferred_sampling_coverage.rq) — 4 rows ---
+year  exp_code  total_plots  inferred_awd_managed_plots  total_field_days  inferred_measured_days  inferred_awd_days
+----  --------  -----------  --------------------------  ----------------  ----------------------  -----------------
+2022  01        18           6                           2502              576                     144              
+2023  01        15           6                           2055              330                     150              
+2024  01        15           6                           2130              300                     183              
+2024  02        12           0                           1704              216                     0                
+
+=== SPARQL vs Independent Pandas Cross-Check ===
+  CQ2 year=2022: plots=18/18, |delta avg_ch4|=7.11e-15, |delta avg_yield|=1.14e-13 -> OK
+  CQ2 year=2023: plots=15/15, |delta avg_ch4|=0.00e+00, |delta avg_yield|=0.00e+00 -> OK
+  CQ2 year=2024: plots=27/27, |delta avg_ch4|=0.00e+00, |delta avg_yield|=0.00e+00 -> OK
+  CQ3 course_type=flooding: count=990/990, |delta avg_flux|=5.55e-17 -> OK
+  CQ3 course_type=awd     : count=90/90, |delta avg_flux|=0.00e+00 -> OK
+  CQ3 course_type=drainage: count=342/342, |delta avg_flux|=2.78e-17 -> OK
+  CQ4 [INFERRED] HotDay total:       SPARQL=61, pandas=61 -> OK
+  CQ4 [INFERRED] HeavyRainDay total: SPARQL=15, pandas=15 -> OK
+  CQ5 [INFERRED] NegativeFlux count: SPARQL=31, pandas=31 -> OK
+  CQ6 [INFERRED] MismatchPlot count: SPARQL=6, expected=6 -> OK
+  CQ8 [INFERRED] Totals: MeasuredFieldDay=1422/1422, AWDFieldDay=477/477, AWDManagedPlot=18/18 -> OK
